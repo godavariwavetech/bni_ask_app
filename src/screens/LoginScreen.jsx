@@ -94,7 +94,7 @@ const LoginScreen = ({ navigation }) => {
         <Text style={styles.welcomeText}>Welcome to</Text>
 
         <Image
-          source={require("../assets/icon2.png")}
+          source={require("../assets/applogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />

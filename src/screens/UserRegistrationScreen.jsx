@@ -59,7 +59,7 @@ const UserRegistrationScreen = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Logo */}
         <Image
-          source={require("../assets/icon.png")}
+          source={require("../assets/applogo.png")}
           style={styles.logo}
           resizeMode="contain"
         />

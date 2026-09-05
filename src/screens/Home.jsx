@@ -259,7 +259,7 @@ const renderCouponCard = (coupon) => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity>
-            <Image source={require('../assets/icon.png')} style={styles.profileImage1} />
+            <Image source={require('../assets/applogo.png')} style={styles.profileImage1} />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate("Profile")}>
             <Image source={require('../assets/profile1.png')} style={styles.profileImage} />
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   // ... your existing styles (unchanged)
   container: { flex: 1, backgroundColor: '#FFFFFF' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 18 },
-  profileImage1: { width: 150, height: 50, borderRadius: 20 },
+  profileImage1: { width: 150, height: 80, borderRadius: 20 },
   profileImage: { width: 40, height: 40, borderRadius: 20 },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#003366', borderRadius: 25, paddingHorizontal: 20, marginHorizontal: 20, marginTop: 8, marginBottom: 20 },
   searchInput: { flex: 1, marginLeft: 12, fontSize: 15, color: '#FFFFFF' ,     fontFamily:"SF-Pro-Display-Regular"},

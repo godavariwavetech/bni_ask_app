@@ -1,4 +1,4 @@
-package com.city_coupons
+package com.bniask.citycoupons
 
 import android.app.Application
 import com.facebook.react.PackageList

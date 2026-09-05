@@ -425,7 +425,7 @@ const MyCoupons = () => {
         <View> 
           {/* <Text style={styles.cityText}>Rajahmundry</Text>
           <Text style={styles.addressText}>dr no 72-32-7, narayana ...</Text> */}
-           <Image source={require('../assets/icon.png')} style={styles.profileImage1} />
+           <Image source={require('../assets/applogo.png')} style={styles.profileImage1} />
         </View>
         <TouchableOpacity  onPress={()=>{navigation.navigate("Profile")}} >
           <Image
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   },
   profileImage1: {
     width: 150,
-    height: 50,
+    height: 80,
     borderRadius: 20,
   },
 });

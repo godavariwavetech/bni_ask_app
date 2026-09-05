@@ -1,4 +1,4 @@
-package com.city_coupons
+package com.bniask.citycoupons
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
