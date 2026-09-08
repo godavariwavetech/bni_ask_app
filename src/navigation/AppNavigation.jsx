@@ -21,6 +21,19 @@ import RedeemCouponsScreen from "../screens/RedeemCouponsScreen";
 import QRScannerScreen from "../screens/QRScannerScreen";
 import Profile from "../screens/Profile";
 
+import BniSplashScreen from "../screens/BniAsk/BniSplashScreen";
+import BniLoginScreen from "../screens/BniAsk/BniLoginScreen";
+import BniOtpVerificationScreen from "../screens/BniAsk/BniOtpVerificationScreen";
+import BniRoleSelectionScreen from "../screens/BniAsk/BniRoleSelectionScreen";
+import BniVendorRegistrationScreen from "../screens/BniAsk/BniVendorRegistrationScreen";
+import BniRegistrationUnderReviewScreen from "../screens/BniAsk/BniRegistrationUnderReviewScreen";
+import BniVendorHomeScreen from "../screens/BniAsk/BniVendorHomeScreen";
+import BniMyCouponsScreen from "../screens/BniAsk/BniMyCouponsScreen";
+import BniCouponDetailScreen from "../screens/BniAsk/BniCouponDetailScreen";
+import BniAddNewCouponScreen from "../screens/BniAsk/BniAddNewCouponScreen";
+import BniConnectionsScreen from "../screens/BniAsk/BniConnectionsScreen";
+import BniAddBusinessScreen from "../screens/BniAsk/BniAddBusinessScreen";
+
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -219,7 +232,7 @@ const AppNavigation = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Splash"
+        initialRouteName="BniSplashScreen"
         screenOptions={{ headerShown: false }}
       >  
       
@@ -241,6 +254,20 @@ const AppNavigation = () => {
         <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="MyCouponHistory" component={MyCouponHistory} />
         <Stack.Screen name="RedeemCouponsScreen" component={RedeemCouponsScreen} />
+
+        {/* BNI ASK Vendor App (static UI) */}
+        <Stack.Screen name="BniSplashScreen" component={BniSplashScreen} />
+        <Stack.Screen name="BniLoginScreen" component={BniLoginScreen} />
+        <Stack.Screen name="BniOtpVerificationScreen" component={BniOtpVerificationScreen} />
+        <Stack.Screen name="BniRoleSelectionScreen" component={BniRoleSelectionScreen} />
+        <Stack.Screen name="BniVendorRegistrationScreen" component={BniVendorRegistrationScreen} />
+        <Stack.Screen name="BniRegistrationUnderReviewScreen" component={BniRegistrationUnderReviewScreen} />
+        <Stack.Screen name="BniVendorHomeScreen" component={BniVendorHomeScreen} />
+        <Stack.Screen name="BniMyCouponsScreen" component={BniMyCouponsScreen} />
+        <Stack.Screen name="BniCouponDetailScreen" component={BniCouponDetailScreen} />
+        <Stack.Screen name="BniAddNewCouponScreen" component={BniAddNewCouponScreen} />
+        <Stack.Screen name="BniConnectionsScreen" component={BniConnectionsScreen} />
+        <Stack.Screen name="BniAddBusinessScreen" component={BniAddBusinessScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
