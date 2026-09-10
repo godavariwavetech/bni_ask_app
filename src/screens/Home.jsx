@@ -24,6 +24,7 @@ import QRScannerModal from '../screens/QRScannerModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAllCoupons, fetchTrendingCoupons,fetchBniCoupons } from '../redux/reducers/auth';
 import { CouponGridSkeleton, TrendingSkeleton } from '../components/SkeletonLoader';
+import BniLogo from './BniAsk/components/BniLogo';
 
 const Home = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
@@ -259,7 +260,7 @@ const renderCouponCard = (coupon) => {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity>
-            <Image source={require('../assets/applogo.png')} style={styles.profileImage1} />
+            <BniLogo style={styles.profileImage1} />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate("Profile")}>
             <Image source={require('../assets/profile1.png')} style={styles.profileImage} />
@@ -307,10 +308,11 @@ const renderCouponCard = (coupon) => {
 
 
 
-{/* <View style={styles.bniSectionContainer}> */}
+{/* Exclusive for BNI Members section
+<View style={styles.bniSectionContainer}>
 <View style={[styles.sectionHeader,{ marginTop: 20,justifyContent:"flex-start", gap:5,padding:0,margin:0, marginBottom: 16, paddingHorizontal: 20 }]}>
-   <Image 
-      source={require('../assets/bnilogoo.png')} 
+   <Image
+      source={require('../assets/bnilogoo.png')}
       style={styles.bniBadgeImage}
       resizeMode="contain"
     />
@@ -318,11 +320,11 @@ const renderCouponCard = (coupon) => {
 </View>
 
 {bniLoading && !refreshing ? (
-  <TrendingSkeleton /> // Reusing your trending skeleton for horizontal list
+  <TrendingSkeleton />
 ) : bniCoupons.length > 0 ? (
   <FlatList
     data={bniCoupons}
-    renderItem={renderBniCard} // Using the new BNI card design
+    renderItem={renderBniCard}
     keyExtractor={(item) => `bni-${item.couponId}`}
     horizontal
     showsHorizontalScrollIndicator={false}
@@ -331,7 +333,8 @@ const renderCouponCard = (coupon) => {
 ) : (
   <Text style={[styles.emptyText, { color: '#FFFFFF' }]}>No BNI exclusive offers available</Text>
 )}
-{/* </View> */}
+</View>
+*/}
         {/* Coupon Store */}
         <View style={[styles.sectionHeader, { marginTop: 24 }]}>
           <View>

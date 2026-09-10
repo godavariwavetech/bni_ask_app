@@ -7,64 +7,129 @@ import {
   StyleSheet,
   StatusBar,
   SafeAreaView,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import BniLogo from './components/BniLogo';
 import { COLORS, FONTS } from './theme';
+import {
+  requestLoginOtp,
+  requestVendorLoginOtp,
+  verifyLoginOtp,
+  verifyVendorLoginOtp,
+} from '../../redux/reducers/auth';
 
-const BniOtpVerificationScreen = ({ navigation }) => {
+const BniOtpVerificationScreen = ({ navigation, route }) => {
   const [otp, setOtp] = useState('');
   const inputRef = useRef(null);
+  const role = route?.params?.role || 'user';
+  const mobile = route?.params?.mobile || '';
+  const dispatch = useDispatch();
+  const { loading } = useSelector((state) => state.Auth);
+
+  const handleVerify = async () => {
+    if (otp.length !== 4) {
+      Alert.alert('Invalid OTP', 'Please enter the 4-digit code.');
+      return;
+    }
+
+    const action =
+      role === 'vendor'
+        ? verifyVendorLoginOtp({ mobile, otp })
+        : verifyLoginOtp({ mobile, otp });
+    const resultAction = await dispatch(action);
+
+    const isFulfilled =
+      role === 'vendor'
+        ? verifyVendorLoginOtp.fulfilled.match(resultAction)
+        : verifyLoginOtp.fulfilled.match(resultAction);
+
+    if (isFulfilled) {
+      navigation.navigate(role === 'vendor' ? 'BniMainTabs' : 'MainApp');
+    } else {
+      Alert.alert('Error', resultAction.payload || 'Invalid or expired OTP');
+    }
+  };
+
+  const handleResend = async () => {
+    const action = role === 'vendor' ? requestVendorLoginOtp(mobile) : requestLoginOtp(mobile);
+    const resultAction = await dispatch(action);
+
+    const isFulfilled =
+      role === 'vendor'
+        ? requestVendorLoginOtp.fulfilled.match(resultAction)
+        : requestLoginOtp.fulfilled.match(resultAction);
+
+    if (isFulfilled) {
+      Alert.alert('OTP Sent', 'A new code has been sent.');
+    } else {
+      Alert.alert('Error', resultAction.payload || 'Failed to resend OTP');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
-      <View style={styles.header}>
-        <BniLogo size="small" />
-      </View>
-
-      <View style={styles.content}>
-        <Text style={styles.title}>Enter verification code</Text>
-        <Text style={styles.subtitle}>
-          A code has been sent to <Text style={styles.phone}>+91 4545454710</Text>
-        </Text>
-
-        <TouchableOpacity
-          activeOpacity={1}
-          style={styles.otpRow}
-          onPress={() => inputRef.current?.focus()}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={[styles.otpBox, otp.length === i && styles.otpBoxActive]}>
-              <Text style={styles.otpDigit}>{otp[i] || ''}</Text>
-            </View>
-          ))}
-        </TouchableOpacity>
+          <BniLogo size="small" />
 
-        <TextInput
-          ref={inputRef}
-          style={styles.hiddenInput}
-          value={otp}
-          onChangeText={(text) => setOtp(text.replace(/\D/g, '').slice(0, 4))}
-          keyboardType="number-pad"
-          maxLength={4}
-          autoFocus
-        />
+          <Text style={styles.title}>Enter verification code</Text>
+          <Text style={styles.subtitle}>
+            A code has been sent to <Text style={styles.phone}>+91 {mobile}</Text>
+          </Text>
 
-        <View style={styles.resendRow}>
-          <Text style={styles.resendText}>Don't receive a code? </Text>
-          <TouchableOpacity>
-            <Text style={styles.resendLink}>Resend</Text>
+          <View style={styles.otpRow}>
+            {[0, 1, 2, 3].map((i) => (
+              <View key={i} style={[styles.otpBox, otp.length === i && styles.otpBoxActive]}>
+                <Text style={styles.otpDigit}>{otp[i] || ''}</Text>
+              </View>
+            ))}
+
+            <TextInput
+              ref={inputRef}
+              style={styles.hiddenInput}
+              value={otp}
+              onChangeText={(text) => setOtp(text.replace(/\D/g, '').slice(0, 4))}
+              keyboardType="number-pad"
+              maxLength={4}
+              autoFocus
+              caretHidden
+            />
+          </View>
+
+          <View style={styles.resendRow}>
+            <Text style={styles.resendText}>Don't receive a code? </Text>
+            <TouchableOpacity onPress={handleResend} disabled={loading}>
+              <Text style={styles.resendLink}>Resend</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={[styles.verifyButton, loading && { opacity: 0.7 }]}
+            onPress={handleVerify}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color={COLORS.white} />
+            ) : (
+              <Text style={styles.verifyText}>Verify</Text>
+            )}
           </TouchableOpacity>
-        </View>
-
-        <TouchableOpacity
-          style={styles.verifyButton}
-          onPress={() => navigation.navigate('BniVendorHomeScreen')}
-        >
-          <Text style={styles.verifyText}>Verify</Text>
-        </TouchableOpacity>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -73,8 +138,8 @@ export default BniOtpVerificationScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
-  header: { alignItems: 'center', paddingBottom: 10 },
-  content: { flex: 1, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: 24, alignItems: 'center', justifyContent: 'center' },
   title: {
     fontFamily: FONTS.bold,
     fontSize: 20,
@@ -93,6 +158,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginTop: 24,
     marginBottom: 16,
+    position: 'relative',
   },
   otpBox: {
     width: 50,
@@ -109,9 +175,12 @@ const styles = StyleSheet.create({
   otpDigit: { fontFamily: FONTS.bold, fontSize: 20, color: COLORS.textDark },
   hiddenInput: {
     position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     opacity: 0,
-    height: 1,
-    width: 1,
+    fontSize: 20,
   },
   resendRow: { flexDirection: 'row', marginBottom: 20 },
   resendText: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textGray },

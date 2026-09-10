@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,24 +8,82 @@ import {
   StatusBar,
   SafeAreaView,
   ScrollView,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
 import Feather from 'react-native-vector-icons/Feather';
 import BniBottomTabs from './components/BniBottomTabs';
 import { COLORS, FONTS } from './theme';
+import {
+  fetchBniCategories,
+  fetchBniIndustries,
+  addBniIndustry,
+  fetchBniCities,
+  addBniCity,
+} from '../../redux/reducers/auth';
+
+const getId = (item) => item?.id ?? item?._id ?? item?.categoryId ?? item?.cityId ?? item?.industryId;
+const getName = (item) => item?.name ?? item?.categoryName ?? item?.cityName ?? item?.industryName ?? item?.title ?? '';
 
 const BniAddBusinessScreen = ({ navigation }) => {
+  const dispatch = useDispatch();
+  const {
+    bniCategories, bniCategoriesLoading,
+    bniIndustries, bniIndustriesLoading, bniIndustryAdding,
+    bniCities, bniCitiesLoading, bniCityAdding,
+  } = useSelector((state) => state.Auth);
+
   const [subTab, setSubTab] = useState('Given');
   const [fullName, setFullName] = useState('Harsha Kumar');
   const [designation, setDesignation] = useState('');
-  const [category, setCategory] = useState('');
-  const [industry, setIndustry] = useState('');
   const [companyAddress, setCompanyAddress] = useState('');
-  const [city, setCity] = useState('');
+
+  const [category, setCategory] = useState(null);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+
+  const [industry, setIndustry] = useState(null);
+  const [showIndustryDropdown, setShowIndustryDropdown] = useState(false);
+  const [isOtherIndustry, setIsOtherIndustry] = useState(false);
+  const [customIndustryName, setCustomIndustryName] = useState('');
+
+  const [city, setCity] = useState(null);
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const [isOtherCity, setIsOtherCity] = useState(false);
+  const [customCityName, setCustomCityName] = useState('');
+
+  useEffect(() => {
+    dispatch(fetchBniCategories());
+    dispatch(fetchBniIndustries());
+    dispatch(fetchBniCities());
+  }, [dispatch]);
 
   const handleTabPress = (key) => {
-    if (key === 'Home') navigation.navigate('BniVendorHomeScreen');
-    if (key === 'MyCoupons') navigation.navigate('BniMyCouponsScreen');
-    if (key === 'BniConnections') navigation.navigate('BniConnectionsScreen');
+    navigation.navigate('BniMainTabs', { screen: key });
+  };
+
+  const handleAddIndustry = () => {
+    if (!customIndustryName.trim()) return;
+    dispatch(addBniIndustry(customIndustryName.trim()))
+      .unwrap()
+      .then((res) => {
+        setIndustry(res?.data || { name: customIndustryName.trim() });
+        setIsOtherIndustry(false);
+        setCustomIndustryName('');
+      })
+      .catch((err) => Alert.alert('Error', err || 'Failed to add industry'));
+  };
+
+  const handleAddCity = () => {
+    if (!customCityName.trim()) return;
+    dispatch(addBniCity(customCityName.trim()))
+      .unwrap()
+      .then((res) => {
+        setCity(res?.data || { name: customCityName.trim() });
+        setIsOtherCity(false);
+        setCustomCityName('');
+      })
+      .catch((err) => Alert.alert('Error', err || 'Failed to add city'));
   };
 
   return (
@@ -82,24 +140,120 @@ const BniAddBusinessScreen = ({ navigation }) => {
           />
         </View>
 
+        {/* Category */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Category</Text>
-          <TouchableOpacity style={styles.dropdownInput}>
+          <TouchableOpacity
+            style={styles.dropdownInput}
+            onPress={() => setShowCategoryDropdown(!showCategoryDropdown)}
+            disabled={bniCategoriesLoading}
+          >
             <Text style={[styles.dropdownText, !category && styles.placeholder]}>
-              {category || 'Select Category'}
+              {bniCategoriesLoading ? 'Loading...' : getName(category) || 'Select Category'}
             </Text>
-            <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+            {bniCategoriesLoading ? (
+              <ActivityIndicator size="small" color={COLORS.textGray} />
+            ) : (
+              <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+            )}
           </TouchableOpacity>
+          {showCategoryDropdown && (
+            <View style={styles.dropdownMenu}>
+              {bniCategories.map((c) => (
+                <TouchableOpacity
+                  key={getId(c)}
+                  style={styles.dropdownItem}
+                  onPress={() => {
+                    setCategory(c);
+                    setShowCategoryDropdown(false);
+                  }}
+                >
+                  <Text style={styles.dropdownItemText}>{getName(c)}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
 
+        {/* Industry */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Industry</Text>
-          <TouchableOpacity style={styles.dropdownInput}>
-            <Text style={[styles.dropdownText, !industry && styles.placeholder]}>
-              {industry || 'Select Industry'}
-            </Text>
-            <Feather name="chevron-down" size={18} color={COLORS.textGray} />
-          </TouchableOpacity>
+          {isOtherIndustry ? (
+            <View style={styles.codeRow}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                value={customIndustryName}
+                onChangeText={setCustomIndustryName}
+                placeholder="Enter Industry Name"
+                placeholderTextColor={COLORS.textLight}
+                autoFocus
+              />
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={handleAddIndustry}
+                disabled={bniIndustryAdding}
+              >
+                {bniIndustryAdding ? (
+                  <ActivityIndicator size="small" color={COLORS.white} />
+                ) : (
+                  <Text style={styles.addButtonText}>Add</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.cancelIconButton}
+                onPress={() => {
+                  setIsOtherIndustry(false);
+                  setCustomIndustryName('');
+                }}
+              >
+                <Feather name="x" size={18} color={COLORS.textGray} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={styles.dropdownInput}
+                onPress={() => setShowIndustryDropdown(!showIndustryDropdown)}
+                disabled={bniIndustriesLoading}
+              >
+                <Text style={[styles.dropdownText, !industry && styles.placeholder]}>
+                  {bniIndustriesLoading ? 'Loading...' : getName(industry) || 'Select Industry'}
+                </Text>
+                {bniIndustriesLoading ? (
+                  <ActivityIndicator size="small" color={COLORS.textGray} />
+                ) : (
+                  <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+                )}
+              </TouchableOpacity>
+              {showIndustryDropdown && (
+                <View style={styles.dropdownMenu}>
+                  {bniIndustries.map((i) => (
+                    <TouchableOpacity
+                      key={getId(i)}
+                      style={styles.dropdownItem}
+                      onPress={() => {
+                        setIndustry(i);
+                        setShowIndustryDropdown(false);
+                      }}
+                    >
+                      <Text style={styles.dropdownItemText}>{getName(i)}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  <TouchableOpacity
+                    style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
+                    onPress={() => {
+                      setShowIndustryDropdown(false);
+                      setIsOtherIndustry(true);
+                    }}
+                  >
+                    <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
+                      Others (Add New)
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
+          )}
         </View>
 
         <View style={styles.inputGroup}>
@@ -113,20 +267,90 @@ const BniAddBusinessScreen = ({ navigation }) => {
           />
         </View>
 
+        {/* City */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>City</Text>
-          <TextInput
-            style={styles.input}
-            value={city}
-            onChangeText={setCity}
-            placeholder="Enter City"
-            placeholderTextColor={COLORS.textLight}
-          />
+          {isOtherCity ? (
+            <View style={styles.codeRow}>
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                value={customCityName}
+                onChangeText={setCustomCityName}
+                placeholder="Enter City Name"
+                placeholderTextColor={COLORS.textLight}
+                autoFocus
+              />
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={handleAddCity}
+                disabled={bniCityAdding}
+              >
+                {bniCityAdding ? (
+                  <ActivityIndicator size="small" color={COLORS.white} />
+                ) : (
+                  <Text style={styles.addButtonText}>Add</Text>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.cancelIconButton}
+                onPress={() => {
+                  setIsOtherCity(false);
+                  setCustomCityName('');
+                }}
+              >
+                <Feather name="x" size={18} color={COLORS.textGray} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={styles.dropdownInput}
+                onPress={() => setShowCityDropdown(!showCityDropdown)}
+                disabled={bniCitiesLoading}
+              >
+                <Text style={[styles.dropdownText, !city && styles.placeholder]}>
+                  {bniCitiesLoading ? 'Loading...' : getName(city) || 'Select City'}
+                </Text>
+                {bniCitiesLoading ? (
+                  <ActivityIndicator size="small" color={COLORS.textGray} />
+                ) : (
+                  <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+                )}
+              </TouchableOpacity>
+              {showCityDropdown && (
+                <View style={styles.dropdownMenu}>
+                  {bniCities.map((c) => (
+                    <TouchableOpacity
+                      key={getId(c)}
+                      style={styles.dropdownItem}
+                      onPress={() => {
+                        setCity(c);
+                        setShowCityDropdown(false);
+                      }}
+                    >
+                      <Text style={styles.dropdownItemText}>{getName(c)}</Text>
+                    </TouchableOpacity>
+                  ))}
+                  <TouchableOpacity
+                    style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
+                    onPress={() => {
+                      setShowCityDropdown(false);
+                      setIsOtherCity(true);
+                    }}
+                  >
+                    <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
+                      Others (Add New)
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
+          )}
         </View>
 
         <TouchableOpacity
           style={styles.submitButton}
-          onPress={() => navigation.navigate('BniConnectionsScreen')}
+          onPress={() => navigation.navigate('BniMainTabs', { screen: 'BniConnections' })}
         >
           <Text style={styles.submitText}>Add Business</Text>
         </TouchableOpacity>
@@ -191,6 +415,34 @@ const styles = StyleSheet.create({
   },
   dropdownText: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.textDark },
   placeholder: { color: COLORS.textLight },
+  dropdownMenu: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 8,
+    backgroundColor: COLORS.white,
+    marginTop: 4,
+    maxHeight: 220,
+  },
+  dropdownItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  dropdownItemText: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.textDark },
+  codeRow: { flexDirection: 'row', alignItems: 'center' },
+  addButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginLeft: 8,
+  },
+  addButtonText: { fontFamily: FONTS.semibold, fontSize: 12, color: COLORS.white },
+  cancelIconButton: {
+    marginLeft: 8,
+    padding: 6,
+  },
   submitButton: {
     backgroundColor: COLORS.primary,
     height: 50,

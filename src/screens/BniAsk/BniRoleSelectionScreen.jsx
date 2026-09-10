@@ -18,7 +18,7 @@ const BniRoleSelectionScreen = ({ navigation }) => {
     if (selectedRole === 'vendor') {
       navigation.navigate('BniVendorRegistrationScreen');
     } else {
-      navigation.navigate('BniVendorHomeScreen');
+      navigation.navigate('BniMainTabs');
     }
   };
 

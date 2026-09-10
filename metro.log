@@ -1,0 +1,154 @@
+
+Welcome to React Native v0.79
+Starting dev server on http://localhost:8081
+
+
+                        ▒▒▓▓▓▓▒▒
+                     ▒▓▓▓▒▒░░▒▒▓▓▓▒
+                  ▒▓▓▓▓░░░▒▒▒▒░░░▓▓▓▓▒
+                 ▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▓▓
+                 ▓▓░░░░░▒▓▓▓▓▓▓▒░░░░░▓▓
+                 ▓▓░░▓▓▒░░░▒▒░░░▒▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▒▒▒▒▓▓▓▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░▓▓
+                 ▓▓▒░░▒▒▓▓▓▓▓▓▓▓▒░░░▒▓▓
+                  ▒▓▓▓▒░░░▒▓▓▒░░░▒▓▓▓▒
+                     ▒▓▓▓▒░░░░▒▓▓▓▒
+                        ▒▒▓▓▓▓▒▒
+
+
+ WARN  the transform cache was reset.
+                Welcome to Metro v0.82.5
+              Fast - Scalable - Integrated
+
+
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  
+[7m [1m💡 JavaScript logs have moved![22m They can now be viewed in React Native DevTools. Tip: Type [1mj[22m in the terminal to open (requires Google Chrome or Microsoft Edge).[27m
+
+error Failed to send broadcast to client: 'client#0' due to:
+ Error: WebSocket is not open: readyState 2 (CLOSING)
+ INFO  Dev server ready. Press Ctrl+C to exit.
+ INFO  Interactive mode is not supported in this environment
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 1.0% (1/1)
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ BUNDLE  ./index.js ▓▓░░░░░░░░░░░░░░ 17.4% (14/181)
+ BUNDLE  ./index.js ▓▓░░░░░░░░░░░░░░ 17.4% (115/319)
+ BUNDLE  ./index.js ▓▓▓░░░░░░░░░░░░░ 23.0% (241/502)
+ BUNDLE  ./index.js ▓▓▓▓░░░░░░░░░░░░ 30.8% (343/853)
+ BUNDLE  ./index.js ▓▓▓▓░░░░░░░░░░░░ 30.8% (526/968)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 68.3% (899/1089)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓░░░░░ 72.6% (966/1135)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 81.5% (1176/1316)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.4% (1412/1485)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.7% (1547/1587)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+warn No apps connected. Sending "reload" to all React Native apps failed. Make sure your app is running in the simulator or on a phone connected via USB.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+warn No apps connected. Sending "reload" to all React Native apps failed. Make sure your app is running in the simulator or on a phone connected via USB.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+warn No apps connected. Sending "reload" to all React Native apps failed. Make sure your app is running in the simulator or on a phone connected via USB.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js ▓▓░░░░░░░░░░░░░░ 18.1% (143/338)
+ BUNDLE  ./index.js ▓▓▓▓░░░░░░░░░░░░ 31.0% (299/537)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 58.8% (500/652)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 61.3% (629/1012)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 61.3% (734/1079)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 75.3% (998/1167)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 80.3% (1215/1356)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 88.4% (1420/1510)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 95.8% (1551/1585)
+ BUNDLE  ./index.js 
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bniask.citycoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bniask.citycoupons' with code='1006' and reason=''.
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js 
+warn No apps connected. Sending "reload" to all React Native apps failed. Make sure your app is running in the simulator or on a phone connected via USB.

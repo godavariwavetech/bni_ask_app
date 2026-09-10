@@ -1682,7 +1682,7 @@ const RegisterManuallyScreen = ({ navigation }) => {
       state: stateName.trim(),
       image: imageBase64 || '',
       referredBy: referredBy.trim(),
-      BNIMember: bniMember,
+      BNIMember: 0,
     };
 
     dispatch(registerUser(payload));
@@ -1838,23 +1838,7 @@ const RegisterManuallyScreen = ({ navigation }) => {
           </View>
 
           {/* BIN Member */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>BIN Member</Text>
-            <View style={styles.optionRow}>
-              <TouchableOpacity
-                style={[styles.optionButton, bniMember === 1 && styles.optionButtonSelected]}
-                onPress={() => setBniMember(1)}
-              >
-                <Text style={bniMember === 1 ? styles.optionTextSelected : styles.optionText}>Yes</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.optionButton, bniMember === 0 && styles.optionButtonSelected]}
-                onPress={() => setBniMember(0)}
-              >
-                <Text style={bniMember === 0 ? styles.optionTextSelected : styles.optionText}>No</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+       
 
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Address / Street Name</Text>

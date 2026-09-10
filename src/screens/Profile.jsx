@@ -120,7 +120,7 @@ function Profile({ navigation }) {
             // 3. Reset Navigation Stack
             navigation.reset({
               index: 0,
-              routes: [{ name: "LoginScreen" }],
+              routes: [{ name: "BniLoginScreen" }],
             });
           } catch (error) {
             console.error("Logout error:", error);

@@ -1,15 +1,26 @@
 import React, { useEffect } from 'react';
 import { View, StyleSheet, StatusBar, SafeAreaView } from 'react-native';
+import { useSelector } from 'react-redux';
 import BniLogo from './components/BniLogo';
 import { COLORS } from './theme';
 
 const BniSplashScreen = ({ navigation }) => {
+  const { approvalStatus, userId, vendorId, token } = useSelector((state) => state.Auth);
+
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigation.replace('BniLoginScreen');
+      if (userId && token) {
+        navigation.replace('MainApp');
+      } else if (vendorId && approvalStatus === 0) {
+        navigation.replace('BniRegistrationUnderReviewScreen');
+      } else if (vendorId) {
+        navigation.replace('BniMainTabs');
+      } else {
+        navigation.replace('BniLoginScreen');
+      }
     }, 2000);
     return () => clearTimeout(timer);
-  }, [navigation]);
+  }, [navigation, approvalStatus, userId, vendorId, token]);
 
   return (
     <SafeAreaView style={styles.container}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, StatusBar, SafeAreaView, TouchableOpacity } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';
 
@@ -9,9 +9,11 @@ const BniRegistrationUnderReviewScreen = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       <View style={styles.content}>
-        <View style={styles.iconCircle}>
-          <Feather name="clock" size={40} color={COLORS.primary} />
-        </View>
+        <Image
+          source={require('../../assets/waitingforapproval.png')}
+          style={styles.image}
+          resizeMode="contain"
+        />
 
         <Text style={styles.title}>Your Registration{'\n'}is Under Review</Text>
         <Text style={styles.subtitle}>
@@ -43,14 +45,10 @@ export default BniRegistrationUnderReviewScreen;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.white },
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 30 },
-  iconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: COLORS.warningBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
+  image: {
+    width: 220,
+    height: 220,
+    // marginBottom: 16,
   },
   title: {
     fontFamily: FONTS.bold,

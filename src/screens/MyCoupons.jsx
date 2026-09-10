@@ -337,7 +337,8 @@ import {
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCategoriesWithVendors } from "../redux/reducers/auth";
-import CategorySkeleton from '../components/CategorySkeleton'; 
+import CategorySkeleton from '../components/CategorySkeleton';
+import BniLogo from './BniAsk/components/BniLogo';
 const MyCoupons = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -425,7 +426,7 @@ const MyCoupons = () => {
         <View> 
           {/* <Text style={styles.cityText}>Rajahmundry</Text>
           <Text style={styles.addressText}>dr no 72-32-7, narayana ...</Text> */}
-           <Image source={require('../assets/applogo.png')} style={styles.profileImage1} />
+           <BniLogo style={styles.profileImage1} />
         </View>
         <TouchableOpacity  onPress={()=>{navigation.navigate("Profile")}} >
           <Image
