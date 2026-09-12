@@ -18,6 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';
 import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories } from '../../redux/reducers/auth';
+import VendorTermsModal from './components/VendorTermsModal';
 
 const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
 const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
@@ -25,7 +26,8 @@ const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ??
 const MENU_ITEMS = [
   // { key: 'business', label: 'Business Details', icon: 'briefcase' },
   { key: 'coupons', label: 'My Coupons', icon: 'gift', screen: 'MyCoupons' },
-  { key: 'connections', label: 'BNI Connections', icon: 'users', screen: 'BniConnections' },
+  // { key: 'connections', label: 'BNI Connections', icon: 'users', screen: 'BniConnections' },
+  { key: 'terms', label: 'Terms & Conditions', icon: 'file-text' },
   // { key: 'help', label: 'Help & Support', icon: 'help-circle' },
 ];
 
@@ -44,6 +46,7 @@ const BniProfileScreen = ({ navigation }) => {
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -267,7 +270,13 @@ const BniProfileScreen = ({ navigation }) => {
               <TouchableOpacity
                 key={item.key}
                 style={styles.menuItem}
-                onPress={() => item.screen && navigation.navigate(item.screen)}
+                onPress={() => {
+                  if (item.key === 'terms') {
+                    setShowTermsModal(true);
+                  } else if (item.screen) {
+                    navigation.navigate(item.screen);
+                  }
+                }}
               >
                 <View style={styles.menuIconBox}>
                   <Feather name={item.icon} size={18} color={COLORS.primary} />
@@ -284,6 +293,8 @@ const BniProfileScreen = ({ navigation }) => {
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <VendorTermsModal visible={showTermsModal} onClose={() => setShowTermsModal(false)} />
     </SafeAreaView>
   );
 };

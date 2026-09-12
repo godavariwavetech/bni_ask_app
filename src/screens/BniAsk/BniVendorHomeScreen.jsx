@@ -87,9 +87,9 @@ const BniVendorHomeScreen = ({ navigation }) => {
           style={styles.headerLogo}
           resizeMode="contain"
         />
-        <TouchableOpacity style={styles.bellButton}>
+        {/* <TouchableOpacity style={styles.bellButton}>
           <Feather name="bell" size={22} color={COLORS.textDark} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollArea}>

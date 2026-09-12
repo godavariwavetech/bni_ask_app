@@ -49,7 +49,10 @@ const BniOtpVerificationScreen = ({ navigation, route }) => {
         : verifyLoginOtp.fulfilled.match(resultAction);
 
     if (isFulfilled) {
-      navigation.navigate(role === 'vendor' ? 'BniMainTabs' : 'MainApp');
+      navigation.reset({
+        index: 0,
+        routes: [{ name: role === 'vendor' ? 'BniMainTabs' : 'MainApp' }],
+      });
     } else {
       Alert.alert('Error', resultAction.payload || 'Invalid or expired OTP');
     }

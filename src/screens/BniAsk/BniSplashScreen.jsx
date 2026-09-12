@@ -5,11 +5,11 @@ import BniLogo from './components/BniLogo';
 import { COLORS } from './theme';
 
 const BniSplashScreen = ({ navigation }) => {
-  const { approvalStatus, userId, vendorId, token } = useSelector((state) => state.Auth);
+  const { approvalStatus, userId, vendorId } = useSelector((state) => state.Auth);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (userId && token) {
+      if (userId) {
         navigation.replace('MainApp');
       } else if (vendorId && approvalStatus === 0) {
         navigation.replace('BniRegistrationUnderReviewScreen');
@@ -20,7 +20,7 @@ const BniSplashScreen = ({ navigation }) => {
       }
     }, 2000);
     return () => clearTimeout(timer);
-  }, [navigation, approvalStatus, userId, vendorId, token]);
+  }, [navigation, approvalStatus, userId, vendorId]);
 
   return (
     <SafeAreaView style={styles.container}>

@@ -96,7 +96,7 @@ const BniConnectionsScreen = ({ navigation }) => {
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      dispatch(searchBniConnections(query));
+      // dispatch(searchBniConnections(query));
     }, 400);
 
     return () => clearTimeout(debounceRef.current);
@@ -105,7 +105,7 @@ const BniConnectionsScreen = ({ navigation }) => {
   useEffect(() => {
     if (subTab === 'Given' && vendorId) {
       setShowAddForm(false);
-      dispatch(fetchGivenBniConnection(vendorId));
+      // dispatch(fetchGivenBniConnection(vendorId));
     }
   }, [dispatch, subTab, vendorId]);
 
@@ -274,7 +274,8 @@ const BniConnectionsScreen = ({ navigation }) => {
       {/* Conditional Rendering Based on Active Tab */}
       {subTab === 'Ask' ? (
         <View style={{ flex: 1 }}>
-          {/* Logo Area */}
+          {/*
+          // Logo Area
           <View style={styles.logoContainer}>
             <Image
               source={require('../../assets/applogohome.png')}
@@ -284,7 +285,7 @@ const BniConnectionsScreen = ({ navigation }) => {
             <Text style={styles.headerSubtitle}>CONNECT | COLLABORATE | GROW</Text>
           </View>
 
-          {/* Search Bar */}
+          // Search Bar
           <View style={styles.searchContainer}>
             <Feather name="search" size={18} color={COLORS.textLight} />
             <TextInput
@@ -303,12 +304,12 @@ const BniConnectionsScreen = ({ navigation }) => {
             </View>
           ) : (
             <>
-              {/* Results Count */}
+              // Results Count
               <Text style={styles.resultsCount}>
                 {bniConnectionsLoading ? 'Searching...' : `${filtered.length} Businesses Found`}
               </Text>
 
-              {/* List */}
+              // List
               {bniConnectionsLoading ? (
                 <ActivityIndicator style={{ marginTop: 24 }} size="small" color={COLORS.primary} />
               ) : (
@@ -325,302 +326,317 @@ const BniConnectionsScreen = ({ navigation }) => {
               )}
             </>
           )}
-        </View>
-      ) : givenConnectionLoading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} size="small" color={COLORS.primary} />
-      ) : showAddForm ? (
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        >
-        <ScrollView
-          style={styles.formContainer}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Text style={styles.formTitle}>Add Business</Text>
+          */}
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Full Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Harsha Kumar"
-              placeholderTextColor={COLORS.textLight}
-              value={fullName}
-              onChangeText={setFullName}
-            />
+          <View style={styles.emptyGivenContainer}>
+            <Text style={styles.emptyText}>Coming soon</Text>
           </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Designation</Text>
-            <TextInput style={styles.input} value={designation} onChangeText={setDesignation} />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Company Name</Text>
-            <TextInput style={styles.input} value={companyName} onChangeText={setCompanyName} />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Category</Text>
-            <TouchableOpacity
-              style={styles.dropdownInput}
-              activeOpacity={0.7}
-              onPress={() => setShowCategoryDropdown(!showCategoryDropdown)}
-              disabled={bniCategoriesLoading}
-            >
-              <Text style={[styles.dropdownText, !category && { color: COLORS.textLight }]}>
-                {bniCategoriesLoading ? 'Loading...' : getCategoryName(category) || 'Select Category'}
-              </Text>
-              {bniCategoriesLoading ? (
-                <ActivityIndicator size="small" color={COLORS.textGray} />
-              ) : (
-                <Feather name="chevron-down" size={18} color={COLORS.textGray} />
-              )}
-            </TouchableOpacity>
-            {showCategoryDropdown && (
-              <View style={styles.dropdownMenu}>
-                {bniCategories.map((c) => (
-                  <TouchableOpacity
-                    key={getCategoryId(c)}
-                    style={styles.dropdownItem}
-                    onPress={() => {
-                      setCategory(c);
-                      setShowCategoryDropdown(false);
-                    }}
-                  >
-                    <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Industry</Text>
-            {isOtherIndustry ? (
-              <View style={styles.codeRow}>
-                <TextInput
-                  style={[styles.input, { flex: 1 }]}
-                  value={customIndustryName}
-                  onChangeText={setCustomIndustryName}
-                  placeholder="Enter Industry Name"
-                  placeholderTextColor={COLORS.textLight}
-                  autoFocus
-                />
-                <TouchableOpacity
-                  style={styles.addInlineButton}
-                  onPress={handleAddIndustry}
-                  disabled={bniIndustryAdding}
-                >
-                  {bniIndustryAdding ? (
-                    <ActivityIndicator size="small" color={COLORS.white} />
-                  ) : (
-                    <Text style={styles.addInlineButtonText}>Add</Text>
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.cancelIconButton}
-                  onPress={() => {
-                    setIsOtherIndustry(false);
-                    setCustomIndustryName('');
-                  }}
-                >
-                  <Feather name="x" size={18} color={COLORS.textGray} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <>
-                <TouchableOpacity
-                  style={styles.dropdownInput}
-                  activeOpacity={0.7}
-                  onPress={() => setShowIndustryDropdown(!showIndustryDropdown)}
-                  disabled={bniIndustriesLoading}
-                >
-                  <Text style={[styles.dropdownText, !industry && { color: COLORS.textLight }]}>
-                    {bniIndustriesLoading ? 'Loading...' : getIndustryName(industry) || 'Select Industry'}
-                  </Text>
-                  {bniIndustriesLoading ? (
-                    <ActivityIndicator size="small" color={COLORS.textGray} />
-                  ) : (
-                    <Feather name="chevron-down" size={18} color={COLORS.textGray} />
-                  )}
-                </TouchableOpacity>
-                {showIndustryDropdown && (
-                  <View style={styles.dropdownMenu}>
-                    {bniIndustries.map((i) => (
-                      <TouchableOpacity
-                        key={getIndustryId(i)}
-                        style={styles.dropdownItem}
-                        onPress={() => {
-                          setIndustry(i);
-                          setShowIndustryDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.dropdownItemText}>{getIndustryName(i)}</Text>
-                      </TouchableOpacity>
-                    ))}
-                    <TouchableOpacity
-                      style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
-                      onPress={() => {
-                        setShowIndustryDropdown(false);
-                        setIsOtherIndustry(true);
-                      }}
-                    >
-                      <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
-                        Others (Add New)
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </>
-            )}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Company Address</Text>
-            <TextInput style={styles.input} value={companyAddress} onChangeText={setCompanyAddress} />
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>City</Text>
-            {isOtherCity ? (
-              <View style={styles.codeRow}>
-                <TextInput
-                  style={[styles.input, { flex: 1 }]}
-                  value={customCityName}
-                  onChangeText={setCustomCityName}
-                  placeholder="Enter City Name"
-                  placeholderTextColor={COLORS.textLight}
-                  autoFocus
-                />
-                <TouchableOpacity
-                  style={styles.addInlineButton}
-                  onPress={handleAddCity}
-                  disabled={bniCityAdding}
-                >
-                  {bniCityAdding ? (
-                    <ActivityIndicator size="small" color={COLORS.white} />
-                  ) : (
-                    <Text style={styles.addInlineButtonText}>Add</Text>
-                  )}
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.cancelIconButton}
-                  onPress={() => {
-                    setIsOtherCity(false);
-                    setCustomCityName('');
-                  }}
-                >
-                  <Feather name="x" size={18} color={COLORS.textGray} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <>
-                <TouchableOpacity
-                  style={styles.dropdownInput}
-                  activeOpacity={0.7}
-                  onPress={() => setShowCityDropdown(!showCityDropdown)}
-                  disabled={bniCitiesLoading}
-                >
-                  <Text style={[styles.dropdownText, !city && { color: COLORS.textLight }]}>
-                    {bniCitiesLoading ? 'Loading...' : getCityName(city) || 'Select City'}
-                  </Text>
-                  {bniCitiesLoading ? (
-                    <ActivityIndicator size="small" color={COLORS.textGray} />
-                  ) : (
-                    <Feather name="chevron-down" size={18} color={COLORS.textGray} />
-                  )}
-                </TouchableOpacity>
-                {showCityDropdown && (
-                  <View style={styles.dropdownMenu}>
-                    <ScrollView
-                      style={styles.dropdownScroll}
-                      nestedScrollEnabled
-                      showsVerticalScrollIndicator={true}
-                      keyboardShouldPersistTaps="handled"
-                    >
-                      {bniCities.map((c) => (
-                        <TouchableOpacity
-                          key={getCityId(c)}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setCity(c);
-                            setShowCityDropdown(false);
-                          }}
-                        >
-                          <Text style={styles.dropdownItemText}>{getCityName(c)}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                    <TouchableOpacity
-                      style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
-                      onPress={() => {
-                        setShowCityDropdown(false);
-                        setIsOtherCity(true);
-                      }}
-                    >
-                      <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
-                        Others (Add New)
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </>
-            )}
-          </View>
-
-          <TouchableOpacity
-            style={[styles.submitButton, addGivenConnectionLoading && { opacity: 0.7 }]}
-            onPress={handleAddConnection}
-            disabled={addGivenConnectionLoading}
-          >
-            {addGivenConnectionLoading ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <Text style={styles.submitText}>Add Business</Text>
-            )}
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={() => {
-              resetForm();
-              setShowAddForm(false);
-            }}
-          >
-            <Text style={styles.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-
-          <View style={{ height: 40 }} />
-        </ScrollView>
-        </KeyboardAvoidingView>
-      ) : givenConnections.length > 0 ? (
-        <View style={{ flex: 1 }}>
-          <FlatList
-            data={givenConnections}
-            keyExtractor={(item, index) => String(item.id ?? item.connectionId ?? index)}
-            contentContainerStyle={[styles.listContent, styles.givenListContent]}
-            showsVerticalScrollIndicator={false}
-            renderItem={renderGivenBusinessCard}
-          />
-          <TouchableOpacity
-            style={styles.fabAddButton}
-            onPress={() => setShowAddForm(true)}
-            activeOpacity={0.8}
-          >
-            <Feather name="plus" size={24} color={COLORS.white} />
-          </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.emptyGivenContainer}>
-          <Feather name="users" size={32} color={COLORS.border} />
-          <Text style={styles.emptyText}>You haven't added a connection yet</Text>
-          <TouchableOpacity style={styles.addButton} onPress={() => setShowAddForm(true)} activeOpacity={0.8}>
-            <Feather name="plus" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
-            <Text style={styles.addButtonText}>Add</Text>
-          </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          {/*
+          givenConnectionLoading ? (
+            <ActivityIndicator style={{ marginTop: 40 }} size="small" color={COLORS.primary} />
+          ) : showAddForm ? (
+            <KeyboardAvoidingView
+              style={{ flex: 1 }}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+            >
+            <ScrollView
+              style={styles.formContainer}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <Text style={styles.formTitle}>Add Business</Text>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Full Name</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Harsha Kumar"
+                  placeholderTextColor={COLORS.textLight}
+                  value={fullName}
+                  onChangeText={setFullName}
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Designation</Text>
+                <TextInput style={styles.input} value={designation} onChangeText={setDesignation} />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Company Name</Text>
+                <TextInput style={styles.input} value={companyName} onChangeText={setCompanyName} />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Category</Text>
+                <TouchableOpacity
+                  style={styles.dropdownInput}
+                  activeOpacity={0.7}
+                  onPress={() => setShowCategoryDropdown(!showCategoryDropdown)}
+                  disabled={bniCategoriesLoading}
+                >
+                  <Text style={[styles.dropdownText, !category && { color: COLORS.textLight }]}>
+                    {bniCategoriesLoading ? 'Loading...' : getCategoryName(category) || 'Select Category'}
+                  </Text>
+                  {bniCategoriesLoading ? (
+                    <ActivityIndicator size="small" color={COLORS.textGray} />
+                  ) : (
+                    <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+                  )}
+                </TouchableOpacity>
+                {showCategoryDropdown && (
+                  <View style={styles.dropdownMenu}>
+                    {bniCategories.map((c) => (
+                      <TouchableOpacity
+                        key={getCategoryId(c)}
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setCategory(c);
+                          setShowCategoryDropdown(false);
+                        }}
+                      >
+                        <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Industry</Text>
+                {isOtherIndustry ? (
+                  <View style={styles.codeRow}>
+                    <TextInput
+                      style={[styles.input, { flex: 1 }]}
+                      value={customIndustryName}
+                      onChangeText={setCustomIndustryName}
+                      placeholder="Enter Industry Name"
+                      placeholderTextColor={COLORS.textLight}
+                      autoFocus
+                    />
+                    <TouchableOpacity
+                      style={styles.addInlineButton}
+                      onPress={handleAddIndustry}
+                      disabled={bniIndustryAdding}
+                    >
+                      {bniIndustryAdding ? (
+                        <ActivityIndicator size="small" color={COLORS.white} />
+                      ) : (
+                        <Text style={styles.addInlineButtonText}>Add</Text>
+                      )}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.cancelIconButton}
+                      onPress={() => {
+                        setIsOtherIndustry(false);
+                        setCustomIndustryName('');
+                      }}
+                    >
+                      <Feather name="x" size={18} color={COLORS.textGray} />
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <>
+                    <TouchableOpacity
+                      style={styles.dropdownInput}
+                      activeOpacity={0.7}
+                      onPress={() => setShowIndustryDropdown(!showIndustryDropdown)}
+                      disabled={bniIndustriesLoading}
+                    >
+                      <Text style={[styles.dropdownText, !industry && { color: COLORS.textLight }]}>
+                        {bniIndustriesLoading ? 'Loading...' : getIndustryName(industry) || 'Select Industry'}
+                      </Text>
+                      {bniIndustriesLoading ? (
+                        <ActivityIndicator size="small" color={COLORS.textGray} />
+                      ) : (
+                        <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+                      )}
+                    </TouchableOpacity>
+                    {showIndustryDropdown && (
+                      <View style={styles.dropdownMenu}>
+                        {bniIndustries.map((i) => (
+                          <TouchableOpacity
+                            key={getIndustryId(i)}
+                            style={styles.dropdownItem}
+                            onPress={() => {
+                              setIndustry(i);
+                              setShowIndustryDropdown(false);
+                            }}
+                          >
+                            <Text style={styles.dropdownItemText}>{getIndustryName(i)}</Text>
+                          </TouchableOpacity>
+                        ))}
+                        <TouchableOpacity
+                          style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
+                          onPress={() => {
+                            setShowIndustryDropdown(false);
+                            setIsOtherIndustry(true);
+                          }}
+                        >
+                          <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
+                            Others (Add New)
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </>
+                )}
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Company Address</Text>
+                <TextInput style={styles.input} value={companyAddress} onChangeText={setCompanyAddress} />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>City</Text>
+                {isOtherCity ? (
+                  <View style={styles.codeRow}>
+                    <TextInput
+                      style={[styles.input, { flex: 1 }]}
+                      value={customCityName}
+                      onChangeText={setCustomCityName}
+                      placeholder="Enter City Name"
+                      placeholderTextColor={COLORS.textLight}
+                      autoFocus
+                    />
+                    <TouchableOpacity
+                      style={styles.addInlineButton}
+                      onPress={handleAddCity}
+                      disabled={bniCityAdding}
+                    >
+                      {bniCityAdding ? (
+                        <ActivityIndicator size="small" color={COLORS.white} />
+                      ) : (
+                        <Text style={styles.addInlineButtonText}>Add</Text>
+                      )}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.cancelIconButton}
+                      onPress={() => {
+                        setIsOtherCity(false);
+                        setCustomCityName('');
+                      }}
+                    >
+                      <Feather name="x" size={18} color={COLORS.textGray} />
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <>
+                    <TouchableOpacity
+                      style={styles.dropdownInput}
+                      activeOpacity={0.7}
+                      onPress={() => setShowCityDropdown(!showCityDropdown)}
+                      disabled={bniCitiesLoading}
+                    >
+                      <Text style={[styles.dropdownText, !city && { color: COLORS.textLight }]}>
+                        {bniCitiesLoading ? 'Loading...' : getCityName(city) || 'Select City'}
+                      </Text>
+                      {bniCitiesLoading ? (
+                        <ActivityIndicator size="small" color={COLORS.textGray} />
+                      ) : (
+                        <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+                      )}
+                    </TouchableOpacity>
+                    {showCityDropdown && (
+                      <View style={styles.dropdownMenu}>
+                        <ScrollView
+                          style={styles.dropdownScroll}
+                          nestedScrollEnabled
+                          showsVerticalScrollIndicator={true}
+                          keyboardShouldPersistTaps="handled"
+                        >
+                          {bniCities.map((c) => (
+                            <TouchableOpacity
+                              key={getCityId(c)}
+                              style={styles.dropdownItem}
+                              onPress={() => {
+                                setCity(c);
+                                setShowCityDropdown(false);
+                              }}
+                            >
+                              <Text style={styles.dropdownItemText}>{getCityName(c)}</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
+                        <TouchableOpacity
+                          style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
+                          onPress={() => {
+                            setShowCityDropdown(false);
+                            setIsOtherCity(true);
+                          }}
+                        >
+                          <Text style={[styles.dropdownItemText, { color: COLORS.primary }]}>
+                            Others (Add New)
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </>
+                )}
+              </View>
+
+              <TouchableOpacity
+                style={[styles.submitButton, addGivenConnectionLoading && { opacity: 0.7 }]}
+                onPress={handleAddConnection}
+                disabled={addGivenConnectionLoading}
+              >
+                {addGivenConnectionLoading ? (
+                  <ActivityIndicator color={COLORS.white} />
+                ) : (
+                  <Text style={styles.submitText}>Add Business</Text>
+                )}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => {
+                  resetForm();
+                  setShowAddForm(false);
+                }}
+              >
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <View style={{ height: 40 }} />
+            </ScrollView>
+            </KeyboardAvoidingView>
+          ) : givenConnections.length > 0 ? (
+            <View style={{ flex: 1 }}>
+              <FlatList
+                data={givenConnections}
+                keyExtractor={(item, index) => String(item.id ?? item.connectionId ?? index)}
+                contentContainerStyle={[styles.listContent, styles.givenListContent]}
+                showsVerticalScrollIndicator={false}
+                renderItem={renderGivenBusinessCard}
+              />
+              <TouchableOpacity
+                style={styles.fabAddButton}
+                onPress={() => setShowAddForm(true)}
+                activeOpacity={0.8}
+              >
+                <Feather name="plus" size={24} color={COLORS.white} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.emptyGivenContainer}>
+              <Feather name="users" size={32} color={COLORS.border} />
+              <Text style={styles.emptyText}>You haven't added a connection yet</Text>
+              <TouchableOpacity style={styles.addButton} onPress={() => setShowAddForm(true)} activeOpacity={0.8}>
+                <Feather name="plus" size={16} color={COLORS.white} style={{ marginRight: 6 }} />
+                <Text style={styles.addButtonText}>Add</Text>
+              </TouchableOpacity>
+            </View>
+          )
+          */}
+
+          <View style={styles.emptyGivenContainer}>
+            <Text style={styles.emptyText}>Coming soon</Text>
+          </View>
         </View>
       )}
     </SafeAreaView>

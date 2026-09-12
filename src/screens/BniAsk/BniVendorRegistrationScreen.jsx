@@ -21,6 +21,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import BniLogo from './components/BniLogo';
 import { COLORS, FONTS } from './theme';
 import CustomModal from '../../components/CustomModal';
+import VendorTermsModal from './components/VendorTermsModal';
 import { registerUser, registerVendor, fetchBniCategories } from '../../redux/reducers/auth';
 
 const BniVendorRegistrationScreen = ({ navigation, route }) => {
@@ -76,6 +77,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
   const [modalTitle, setModalTitle] = useState('');
   const [modalContent, setModalContent] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const handleGallery = () => {
     launchImageLibrary(
@@ -350,6 +352,9 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   maxLength={10}
                   placeholder="Enter Mobile Number"
                   placeholderTextColor={COLORS.textLight}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                  textContentType="none"
                 />
                 {errors.customerMobile && <Text style={styles.errorText}>{errors.customerMobile}</Text>}
               </View>
@@ -364,6 +369,9 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   autoCapitalize="none"
                   placeholder="Enter Email"
                   placeholderTextColor={COLORS.textLight}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                  textContentType="none"
                 />
                 {errors.customerEmail && <Text style={styles.errorText}>{errors.customerEmail}</Text>}
               </View>
@@ -569,6 +577,9 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   maxLength={10}
                   placeholder="Enter Contact Number"
                   placeholderTextColor={COLORS.textLight}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                  textContentType="none"
                 />
               </View>
 
@@ -606,6 +617,9 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   autoCapitalize="none"
                   placeholder="Enter Email"
                   placeholderTextColor={COLORS.textLight}
+                  autoComplete="off"
+                  importantForAutofill="no"
+                  textContentType="none"
                 />
               </View>
 
@@ -652,7 +666,13 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                 <View style={[styles.checkbox, agreedToTerms && styles.checkboxChecked]}>
                   {agreedToTerms && <Feather name="check" size={14} color={COLORS.white} />}
                 </View>
-                <Text style={styles.checkboxLabel}>Are you agreeing to the Terms and Conditions?</Text>
+                <Text style={styles.checkboxLabel}>
+                  Are you agreeing to the{' '}
+                  <Text style={styles.termsLink} onPress={() => setShowTermsModal(true)}>
+                    Terms and Conditions
+                  </Text>
+                  ?
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -696,6 +716,8 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
         confirmText="OK"
         showCancelButton={false}
       />
+
+      <VendorTermsModal visible={showTermsModal} onClose={() => setShowTermsModal(false)} />
     </SafeAreaView>
   );
 };
@@ -873,6 +895,11 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.medium,
     fontSize: 13,
     color: COLORS.textDark,
+  },
+  termsLink: {
+    color: COLORS.primary,
+    fontFamily: FONTS.semibold,
+    textDecorationLine: 'underline',
   },
   errorText: {
     fontFamily: FONTS.regular,

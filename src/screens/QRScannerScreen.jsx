@@ -459,6 +459,7 @@ import {
   Vibration,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch,useSelector } from 'react-redux';
 import QRCodeScanner from 'react-native-qrcode-scanner';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -631,6 +632,20 @@ const onSuccess = async (e) => {
         }
       />
 
+      {/* Rendered as a sibling overlay, not inside QRCodeScanner's topContent,
+          so the back control stays visible and tappable even if the
+          underlying camera view (react-native-camera) fails to render. */}
+      <SafeAreaView style={styles.overlayHeader} pointerEvents="box-none">
+        <TouchableOpacity
+          style={styles.overlayBackButton}
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <MaterialIcons name="arrow-back" size={26} color="#fff" />
+        </TouchableOpacity>
+        <Text style={styles.overlayTitle}>Scan the QR</Text>
+      </SafeAreaView>
+
       <Modal visible={showSuccess} transparent>
         <View style={styles.modalOverlay}>
           <ConfettiCannon count={120} origin={{ x: -10, y: 0 }} fadeOut />
@@ -658,6 +673,30 @@ const onSuccess = async (e) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
+  overlayHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  overlayBackButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  overlayTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 12,
+  },
   topContent: {
     padding: 24,
     alignItems: 'center',
