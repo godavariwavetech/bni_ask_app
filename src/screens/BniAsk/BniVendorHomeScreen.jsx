@@ -35,7 +35,7 @@ const FONTS = {
   bold: 'System',
 };
 
-const DEFAULT_COUPON_IMAGE = 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=400&q=80';
+const DEFAULT_COUPON_IMAGE = require('../../assets/homebanner.png'); // used when a coupon has no image
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
@@ -159,7 +159,14 @@ const BniVendorHomeScreen = ({ navigation }) => {
               const couponId = coupon.id ?? coupon.couponId;
               return (
                 <View key={couponId} style={styles.couponCard}>
-                  <Image source={{ uri: coupon.imageUrl || coupon.image || DEFAULT_COUPON_IMAGE }} style={styles.couponImage} />
+                  <Image
+                    source={
+                      coupon.imageUrl || coupon.image
+                        ? { uri: coupon.imageUrl || coupon.image }
+                        : DEFAULT_COUPON_IMAGE
+                    }
+                    style={styles.couponImage}
+                  />
 
                   <View style={styles.couponDetails}>
                     <View style={styles.couponTitleRow}>

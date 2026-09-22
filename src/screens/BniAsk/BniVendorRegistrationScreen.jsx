@@ -22,7 +22,15 @@ import BniLogo from './components/BniLogo';
 import { COLORS, FONTS } from './theme';
 import CustomModal from '../../components/CustomModal';
 import VendorTermsModal from './components/VendorTermsModal';
-import { registerUser, registerVendor, fetchBniCategories } from '../../redux/reducers/auth';
+import {
+  registerUser,
+  registerVendor,
+  fetchBniCategories,
+  fetchBniStates,
+  fetchBniDistricts,
+  fetchBniCities,
+} from '../../redux/reducers/auth';
+import LocationSelect from './components/LocationSelect';
 
 const BniVendorRegistrationScreen = ({ navigation, route }) => {
   const [category, setCategory] = useState(null); // selected category object
@@ -38,19 +46,40 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
   const [logoName, setLogoName] = useState('');
   const [logoUri, setLogoUri] = useState(null);
   const [logoBase64, setLogoBase64] = useState('');
+  const [vendorProfileUri, setVendorProfileUri] = useState(null);
+  const [vendorProfileBase64, setVendorProfileBase64] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const [role, setRole] = useState(route?.params?.role || 'user');
 
   const dispatch = useDispatch();
-  const { loading, message, bniCategories, bniCategoriesLoading } = useSelector(
-    (state) => state.Auth
-  );
+  const {
+    loading,
+    message,
+    bniCategories,
+    bniCategoriesLoading,
+    bniStates,
+    bniStatesLoading,
+    bniDistricts,
+    bniDistrictsLoading,
+  } = useSelector((state) => state.Auth);
 
   useEffect(() => {
     dispatch(fetchBniCategories());
+    dispatch(fetchBniStates());
+    dispatch(fetchBniCities());
   }, [dispatch]);
+
+  // Selected location objects ({ id, name }) - shared by the user and vendor forms
+  const [selectedState, setSelectedState] = useState(null);
+  const [selectedDistrict, setSelectedDistrict] = useState(null);
+
+  // Districts depend on the selected state
+  useEffect(() => {
+    setSelectedDistrict(null);
+    if (selectedState?.id) dispatch(fetchBniDistricts(selectedState.id));
+  }, [dispatch, selectedState?.id]);
 
   const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
   const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
@@ -62,9 +91,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
   const [gender, setGender] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState(null);
   const [customerAddress, setCustomerAddress] = useState('');
-  const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
-  const [stateName, setStateName] = useState('');
   const [imageBase64, setImageBase64] = useState('');
   const [profileImageUri, setProfileImageUri] = useState(null);
   const [bniMember, setBniMember] = useState(0);
@@ -134,6 +161,15 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     });
   };
 
+  const handlePickVendorProfile = () => {
+    pickImageForField((asset) => {
+      setVendorProfileUri(asset.uri);
+      setVendorProfileBase64(
+        asset.base64 ? `data:${asset.type || 'image/jpeg'};base64,${asset.base64}` : ''
+      );
+    });
+  };
+
   const handlePickLogo = () => {
     pickImageForField((asset) => {
       setLogoUri(asset.uri);
@@ -156,9 +192,9 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     if (!gender) newErrors.gender = 'Select gender';
     if (!dateOfBirth) newErrors.dateOfBirth = 'Select date of birth';
     if (!customerAddress.trim()) newErrors.customerAddress = 'Address is required';
-    if (!city.trim()) newErrors.city = 'City is required';
+    if (!selectedDistrict) newErrors.district = 'District is required';
     if (!pincode.match(/^\d{6}$/)) newErrors.pincode = 'Enter valid 6-digit pincode';
-    if (!stateName.trim()) newErrors.state = 'State is required';
+    if (!selectedState) newErrors.state = 'State is required';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -180,9 +216,13 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
       gender,
       dob: formatDOB(dateOfBirth),
       address: customerAddress.trim(),
-      city: city.trim(),
+      city: '',
+      cityId: '',
+      district: selectedDistrict?.name,
+      districtId: selectedDistrict?.id,
       pincode,
-      state: stateName.trim(),
+      state: selectedState?.name,
+      stateId: selectedState?.id,
       image: imageBase64 || '',
       referredBy: referredBy.trim(),
       BNIMember: bniMember,
@@ -217,6 +257,10 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     if (!password.trim()) return 'Password is required';
     if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) return 'Enter a valid email';
     if (!address.trim()) return 'Address is required';
+    // Vendor location (state/district/city) disabled for now
+    // if (!selectedState) return 'Please select a state';
+    // if (!selectedDistrict) return 'Please select a district';
+    // if (!selectedCity) return 'Please select a city';
     if (!agreedToTerms) return 'Please agree to the Terms and Conditions';
     return null;
   };
@@ -237,9 +281,13 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
       email: email.trim().toLowerCase(),
       address: address.trim(),
       categoryId: getCategoryId(category),
+      // stateId: selectedState?.id,
+      // districtId: selectedDistrict?.id,
+      // cityId: selectedCity?.id,
       password,
       logo: logoBase64 || '',
       shopImage: shopImageBase64 || '',
+      profile: vendorProfileBase64 || '',
     };
 
     dispatch(registerVendor(payload)).then((res) => {
@@ -465,43 +513,60 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                 {errors.customerAddress && <Text style={styles.errorText}>{errors.customerAddress}</Text>}
               </View>
 
+              <LocationSelect
+                label="State"
+                placeholder="Select State"
+                items={bniStates}
+                value={selectedState}
+                loading={bniStatesLoading}
+                onSelect={(it) => {
+                  setSelectedState(it);
+                  setErrors({ ...errors, state: null });
+                }}
+                error={errors.state}
+              />
+
+              <LocationSelect
+                label="District"
+                placeholder={selectedState ? 'Select District' : 'Select state first'}
+                items={bniDistricts}
+                value={selectedDistrict}
+                loading={bniDistrictsLoading}
+                disabled={!selectedState}
+                onSelect={(it) => {
+                  setSelectedDistrict(it);
+                  setErrors({ ...errors, district: null });
+                }}
+                error={errors.district}
+              />
+
+              {/* <LocationSelect
+                label="City"
+                placeholder="Select City"
+                items={bniCities}
+                value={selectedCity}
+                loading={bniCitiesLoading}
+                adding={bniCityAdding}
+                onSelect={(it) => {
+                  setSelectedCity(it);
+                  setErrors({ ...errors, city: null });
+                }}
+                onAddNew={(name) => addLocation(addBniCity(name))}
+                error={errors.city}
+              /> */}
+
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>City</Text>
+                <Text style={styles.label}>Pincode</Text>
                 <TextInput
                   style={styles.input}
-                  value={city}
-                  onChangeText={setCity}
-                  placeholder="Enter City"
+                  value={pincode}
+                  onChangeText={setPincode}
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  placeholder="Pincode"
                   placeholderTextColor={COLORS.textLight}
                 />
-                {errors.city && <Text style={styles.errorText}>{errors.city}</Text>}
-              </View>
-
-              <View style={styles.row}>
-                <View style={{ flex: 1, marginRight: 8 }}>
-                  <Text style={styles.label}>Pincode</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={pincode}
-                    onChangeText={setPincode}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    placeholder="Pincode"
-                    placeholderTextColor={COLORS.textLight}
-                  />
-                  {errors.pincode && <Text style={styles.errorText}>{errors.pincode}</Text>}
-                </View>
-                <View style={{ flex: 1, marginLeft: 8 }}>
-                  <Text style={styles.label}>State</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={stateName}
-                    onChangeText={setStateName}
-                    placeholder="State"
-                    placeholderTextColor={COLORS.textLight}
-                  />
-                  {errors.state && <Text style={styles.errorText}>{errors.state}</Text>}
-                </View>
+                {errors.pincode && <Text style={styles.errorText}>{errors.pincode}</Text>}
               </View>
 
               <TouchableOpacity
@@ -519,6 +584,20 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
           ) : (
             <>
               <Text style={styles.title}>Vendor Registration</Text>
+
+              <View style={styles.profileContainer}>
+                <TouchableOpacity onPress={handlePickVendorProfile}>
+                  <Image
+                    source={
+                      vendorProfileUri ? { uri: vendorProfileUri } : require('../../assets/profile1.png')
+                    }
+                    style={styles.profileImage}
+                  />
+                  <View style={styles.cameraIcon}>
+                    <Feather name="camera" size={18} color={COLORS.white} />
+                  </View>
+                </TouchableOpacity>
+              </View>
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Category</Text>
@@ -539,19 +618,21 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   )}
                 </TouchableOpacity>
                 {showCategoryDropdown && (
-                  <View style={styles.dropdownMenu}>
-                    {bniCategories.map((c) => (
-                      <TouchableOpacity
-                        key={getCategoryId(c)}
-                        style={styles.dropdownItem}
-                        onPress={() => {
-                          setCategory(c);
-                          setShowCategoryDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
-                      </TouchableOpacity>
-                    ))}
+                  <View style={[styles.dropdownMenu, { maxHeight: 138 }]}>
+                    <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                      {bniCategories.map((c) => (
+                        <TouchableOpacity
+                          key={getCategoryId(c)}
+                          style={styles.dropdownItem}
+                          onPress={() => {
+                            setCategory(c);
+                            setShowCategoryDropdown(false);
+                          }}
+                        >
+                          <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
                   </View>
                 )}
               </View>
@@ -633,6 +714,36 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                   placeholderTextColor={COLORS.textLight}
                 />
               </View>
+
+              {/* Vendor location (state/district/city) disabled for now
+              <LocationSelect
+                label="State"
+                placeholder="Select State"
+                items={bniStates}
+                value={selectedState}
+                loading={bniStatesLoading}
+                onSelect={setSelectedState}
+              />
+
+              <LocationSelect
+                label="District"
+                placeholder={selectedState ? 'Select District' : 'Select state first'}
+                items={bniDistricts}
+                value={selectedDistrict}
+                loading={bniDistrictsLoading}
+                disabled={!selectedState}
+                onSelect={setSelectedDistrict}
+              />
+
+              <LocationSelect
+                label="City"
+                placeholder="Select City"
+                items={bniCities}
+                value={selectedCity}
+                loading={bniCitiesLoading}
+                onSelect={setSelectedCity}
+              />
+              */}
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Shop Image</Text>

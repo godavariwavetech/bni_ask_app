@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -20,9 +20,20 @@ import DatePicker from 'react-native-date-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';
-import { createVendorCoupon, updateVendorCoupon } from '../../redux/reducers/auth';
+import { createVendorCoupon, updateVendorCoupon, fetchBniCategories } from '../../redux/reducers/auth';
 
-const CATEGORIES = ['Food & Beverage', 'Beauty & Personal Care', 'Home & Office Interiors', 'Retail'];
+const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
+const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
+const COUPON_TYPES = [
+  { key: 'upload', label: 'Upload Image' },
+  { key: 'theme', label: 'Select Theme' },
+];
+const THEME_IMAGES = [
+  { id: 1, source: require('../../assets/coupon_themes/theme1.jpeg') },
+  { id: 2, source: require('../../assets/coupon_themes/theme2.jpeg') },
+  { id: 3, source: require('../../assets/coupon_themes/theme3.jpeg') },
+  { id: 4, source: require('../../assets/coupon_themes/theme4.jpeg') },
+];
 const DISCOUNT_TYPES = [
   { key: 'percentage', label: 'Percentage Off' },
   { key: 'flat', label: 'Flat Off' },
@@ -36,18 +47,42 @@ const formatDate = (date) => {
 const BniAddNewCouponScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
-  const { vendorId, vendorCouponActionLoading } = useSelector((state) => state.Auth);
+  const { vendorId, vendorCouponActionLoading, bniCategories, bniCategoriesLoading } = useSelector(
+    (state) => state.Auth
+  );
 
   const isEdit = !!route?.params?.isEdit;
   const coupon = route?.params?.coupon || {};
   const couponId = coupon.id ?? coupon.couponId;
 
-  const [category, setCategory] = useState(
-    CATEGORIES[(coupon.categoryId || 1) - 1] || CATEGORIES[0]
-  );
+  const [category, setCategory] = useState(null); // selected category object
+
+  useEffect(() => {
+    if (!bniCategories || bniCategories.length === 0) {
+      dispatch(fetchBniCategories());
+    }
+  }, [dispatch]);
+
+  // Preselect the coupon's category (edit mode) once the list is loaded
+  useEffect(() => {
+    if (category || !bniCategories || bniCategories.length === 0) return;
+    const matched = coupon.categoryId
+      ? bniCategories.find((c) => String(getCategoryId(c)) === String(coupon.categoryId))
+      : null;
+    setCategory(matched || null);
+  }, [bniCategories]);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [couponName, setCouponName] = useState(coupon.couponName || '');
   const [title, setTitle] = useState(coupon.title || '');
+  const [couponType, setCouponType] = useState(
+    COUPON_TYPES.some((t) => t.key === coupon.imageType)
+      ? coupon.imageType
+      : coupon.imageUrl || coupon.image
+        ? 'upload'
+        : 'theme'
+  );
+  const [showCouponTypeDropdown, setShowCouponTypeDropdown] = useState(false);
+  const [themeId, setThemeId] = useState(Number(coupon.theme ?? coupon.themeId) || null);
   const [imageName, setImageName] = useState('');
   const [imageUri, setImageUri] = useState(coupon.imageUrl || coupon.image || null);
   const [imageBase64, setImageBase64] = useState('');
@@ -95,12 +130,14 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
   };
 
   const validate = () => {
+    if (!category) return 'Please select a category';
     if (!couponName.trim()) return 'Coupon Name is required';
     if (!title.trim()) return 'Coupon Title is required';
     if (!couponCode.trim()) return 'Coupon Code is required';
-    if (!discountValue.trim()) return 'Discount Value is required';
+    // if (!discountValue.trim()) return 'Discount Value is required';
     if (!startDate) return 'Start Date is required';
     if (!expiryDate) return 'Expiry Date is required';
+    if (couponType === 'theme' && !themeId) return 'Please select a theme image';
     return null;
   };
 
@@ -112,19 +149,30 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
     }
 
     const payload = {
-      categoryId: CATEGORIES.indexOf(category) + 1,
+      categoryId: getCategoryId(category),
+      vendorId,
       couponName: couponName.trim(),
       title: title.trim(),
       couponCode: couponCode.trim(),
-      couponType: 0,
-      discountType,
-      discountValue: discountValue.trim(),
-      description: description.trim(),
+      discountType: '', // Offer Type / Discount Value are hidden for now
+      discountValue: '',
       validFrom: formatDate(startDate),
       validTo: formatDate(expiryDate),
+      description: description.trim(),
       terms: terms.trim(),
-      image: imageBase64 || undefined,
+      imageType: couponType, // 'upload' | 'theme'
+      couponType: '0',
+      rewardPoints: 0,
+      image: couponType === 'upload' ? imageBase64 : '',
+      theme: couponType === 'theme' ? String(themeId) : '',
     };
+
+    // Log what we send (image base64 truncated so the console stays readable)
+    console.log(`${isEdit ? 'Update' : 'Add'} coupon payload →`, {
+      couponId,
+      ...payload,
+      image: payload.image ? `${payload.image.slice(0, 40)}... (${payload.image.length} chars)` : undefined,
+    });
 
     const action = isEdit
       ? updateVendorCoupon({ vendorId, couponId, couponData: payload })
@@ -170,24 +218,35 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
           <TouchableOpacity
             style={styles.dropdownInput}
             onPress={() => setShowCategoryDropdown(!showCategoryDropdown)}
+            disabled={bniCategoriesLoading}
           >
-            <Text style={styles.dropdownText}>{category}</Text>
-            <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+            <Text style={styles.dropdownText}>
+              {bniCategoriesLoading
+                ? 'Loading categories...'
+                : getCategoryName(category) || 'Select Category'}
+            </Text>
+            {bniCategoriesLoading ? (
+              <ActivityIndicator size="small" color={COLORS.textGray} />
+            ) : (
+              <Feather name="chevron-down" size={18} color={COLORS.textGray} />
+            )}
           </TouchableOpacity>
           {showCategoryDropdown && (
-            <View style={styles.dropdownMenu}>
-              {CATEGORIES.map((c) => (
-                <TouchableOpacity
-                  key={c}
-                  style={styles.dropdownItem}
-                  onPress={() => {
-                    setCategory(c);
-                    setShowCategoryDropdown(false);
-                  }}
-                >
-                  <Text style={styles.dropdownItemText}>{c}</Text>
-                </TouchableOpacity>
-              ))}
+            <View style={[styles.dropdownMenu, { maxHeight: 138 }]}>
+              <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                {(bniCategories || []).map((c) => (
+                  <TouchableOpacity
+                    key={getCategoryId(c)}
+                    style={styles.dropdownItem}
+                    onPress={() => {
+                      setCategory(c);
+                      setShowCategoryDropdown(false);
+                    }}
+                  >
+                    <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
             </View>
           )}
         </View>
@@ -216,16 +275,70 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
         </View>
 
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Coupon Image</Text>
-          <TouchableOpacity style={styles.fileInput} onPress={handlePickImage}>
-            {imageUri ? (
-              <Image source={{ uri: imageUri }} style={styles.filePreviewImage} />
-            ) : (
-              <Feather name="upload" size={18} color={COLORS.textGray} />
-            )}
-            <Text style={styles.fileText}>{imageName || 'Choose File'}</Text>
+          <Text style={styles.label}>Coupon Image Type</Text>
+          <TouchableOpacity
+            style={styles.dropdownInput}
+            onPress={() => setShowCouponTypeDropdown(!showCouponTypeDropdown)}
+          >
+            <Text style={styles.dropdownText}>
+              {COUPON_TYPES.find((t) => t.key === couponType)?.label}
+            </Text>
+            <Feather name="chevron-down" size={18} color={COLORS.textGray} />
           </TouchableOpacity>
+          {showCouponTypeDropdown && (
+            <View style={styles.dropdownMenu}>
+              {COUPON_TYPES.map((t) => (
+                <TouchableOpacity
+                  key={t.key}
+                  style={styles.dropdownItem}
+                  onPress={() => {
+                    setCouponType(t.key);
+                    setShowCouponTypeDropdown(false);
+                  }}
+                >
+                  <Text style={styles.dropdownItemText}>{t.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
+
+        {couponType === 'theme' && (
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Select Theme</Text>
+            <View style={styles.themeGrid}>
+              {THEME_IMAGES.map((t) => (
+                <TouchableOpacity
+                  key={t.id}
+                  activeOpacity={0.8}
+                  style={[styles.themeItem, themeId === t.id && styles.themeItemSelected]}
+                  onPress={() => setThemeId(t.id)}
+                >
+                  <Image source={t.source} style={styles.themeImage} resizeMode="cover" />
+                  {themeId === t.id && (
+                    <View style={styles.themeCheck}>
+                      <Feather name="check" size={14} color={COLORS.white} />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
+        {couponType === 'upload' && (
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Coupon Image</Text>
+            <TouchableOpacity style={styles.fileInput} onPress={handlePickImage}>
+              {imageUri ? (
+                <Image source={{ uri: imageUri }} style={styles.filePreviewImage} />
+              ) : (
+                <Feather name="upload" size={18} color={COLORS.textGray} />
+              )}
+              <Text style={styles.fileText}>{imageName || 'Choose File'}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Coupon Description</Text>
@@ -239,6 +352,7 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
           />
         </View>
 
+        {/* Offer Type and Discount Value disabled for now
         <View style={styles.row}>
           <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
             <Text style={styles.label}>Offer Type</Text>
@@ -280,6 +394,7 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
             />
           </View>
         </View>
+        */}
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Coupon Code</Text>
@@ -467,6 +582,26 @@ const styles = StyleSheet.create({
   },
   fileText: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.textGray, marginTop: 6 },
   filePreviewImage: { width: 60, height: 60, borderRadius: 8 },
+  themeGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  themeItem: {
+    width: '48%',
+    aspectRatio: 1.84,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  themeItemSelected: { borderColor: COLORS.primary },
+  themeImage: { width: '100%', height: '100%' },
+  themeCheck: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    padding: 4,
+  },
   codeRow: { flexDirection: 'row', alignItems: 'center' },
   generateButton: {
     backgroundColor: COLORS.primary,

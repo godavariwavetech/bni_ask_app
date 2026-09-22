@@ -1,0 +1,88 @@
+
+Welcome to React Native v0.79
+Starting dev server on http://localhost:8082
+
+
+                        ▒▒▓▓▓▓▒▒
+                     ▒▓▓▓▒▒░░▒▒▓▓▓▒
+                  ▒▓▓▓▓░░░▒▒▒▒░░░▓▓▓▓▒
+                 ▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▒▒▒▓▓
+                 ▓▓░░░░░▒▓▓▓▓▓▓▒░░░░░▓▓
+                 ▓▓░░▓▓▒░░░▒▒░░░▒▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▒▒▒▒▓▓▓▓▒░░▓▓
+                 ▓▓░░▓▓▓▓▓▓▓▓▓▓▓▓▓▒░░▓▓
+                 ▓▓▒░░▒▒▓▓▓▓▓▓▓▓▒░░░▒▓▓
+                  ▒▓▓▓▒░░░▒▓▓▒░░░▒▓▓▓▒
+                     ▒▓▓▓▒░░░░▒▓▓▓▒
+                        ▒▒▓▓▓▓▒▒
+
+
+                Welcome to Metro v0.82.5
+              Fast - Scalable - Integrated
+
+
+ INFO  Dev server ready. Press Ctrl+C to exit.
+ INFO  Interactive mode is not supported in this environment
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ BUNDLE  ./index.js ░░░░░░░░░░░░░░░░ 1.0% (1/1)
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+transform[stderr]: [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+ BUNDLE  ./index.js ▓░░░░░░░░░░░░░░░ 8.7% (56/190)
+ BUNDLE  ./index.js ▓▓▓░░░░░░░░░░░░░ 23.7% (214/440)
+ BUNDLE  ./index.js ▓▓▓▓░░░░░░░░░░░░ 29.3% (272/504)
+ BUNDLE  ./index.js ▓▓▓▓▓░░░░░░░░░░░ 33.0% (314/557)
+ BUNDLE  ./index.js ▓▓▓▓▓▓░░░░░░░░░░ 42.1% (396/610)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓░░░░░░░ 61.3% (544/695)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.0% (614/1018)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.0% (663/1034)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓░░░░░░ 66.5% (898/1101)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓░░░░ 76.0% (1065/1229)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░ 81.3% (1276/1437)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░ 90.5% (1471/1547)
+ BUNDLE  ./index.js ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░ 96.3% (1578/1608)
+ BUNDLE  ./index.js 
+ INFO  
+[7m [1m💡 JavaScript logs have moved![22m They can now be viewed in React Native DevTools. Tip: Type [1mj[22m in the terminal to open (requires Google Chrome or Microsoft Edge).[27m
+
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ WARN  No compatible apps connected. React Native DevTools can only be used with the Hermes engine.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Launching DevTools...
+ INFO  Connection established to DevTools for app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ MAP  ./index.js 
+ MAP  src\screens/Home.jsx ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ MAP  src\screens/Home.jsx 
+ MAP  src\screens/Home.jsx ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ MAP  src\screens/Home.jsx 
+ MAP  src\screens/Home.jsx ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ MAP  src\screens/Home.jsx 
+ MAP  src\screens/Home.jsx ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ MAP  src\screens/Home.jsx 
+ MAP  src\screens/Home.jsx ░░░░░░░░░░░░░░░░ 0.0% (0/1)
+ MAP  src\screens/Home.jsx 
+ MAP  src\screens/Home.jsx 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection closed to DevTools for app='com.bnicoupons' on device='25028PC03I - 15 - API 35' with code='1005' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.
+ INFO  Connection established to app='com.bnicoupons' on device='25028PC03I - 15 - API 35'.
+ BUNDLE  ./index.js 
+ INFO  Connection closed to device='25028PC03I - 15 - API 35' for app='com.bnicoupons' with code='1006' and reason=''.

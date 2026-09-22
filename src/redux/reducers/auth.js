@@ -74,6 +74,14 @@ bniCitiesLoading: false,
 bniCitiesError: null,
 bniCityAdding: false,
 
+bniStates: [],
+bniStatesLoading: false,
+bniStateAdding: false,
+
+bniDistricts: [],
+bniDistrictsLoading: false,
+bniDistrictAdding: false,
+
 bniIndustries: [],
 bniIndustriesLoading: false,
 bniIndustriesError: null,
@@ -543,6 +551,58 @@ export const fetchBniCities = createAsyncThunk(
       return response.data; // { status, message, data: [...] }
     } catch (err) {
       const msg = err?.response?.data?.message || 'Failed to load cities';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
+export const fetchBniStates = createAsyncThunk(
+  'bni/fetchBniStates',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get(endpoints.BNI_STATES);
+      return response.data; // { status, data: [{ id, name }] }
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Failed to load states';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
+export const addBniState = createAsyncThunk(
+  'bni/addBniState',
+  async (name, { rejectWithValue }) => {
+    try {
+      const response = await api.post(endpoints.BNI_STATES, { name });
+      return response.data; // { status, data: { id, name } }
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Failed to add state';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
+export const fetchBniDistricts = createAsyncThunk(
+  'bni/fetchBniDistricts',
+  async (stateId, { rejectWithValue }) => {
+    try {
+      const response = await api.get(endpoints.BNI_DISTRICTS, { params: { stateId } });
+      return response.data; // { status, data: [{ id, stateId, name }] }
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Failed to load districts';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
+export const addBniDistrict = createAsyncThunk(
+  'bni/addBniDistrict',
+  async ({ name, stateId }, { rejectWithValue }) => {
+    try {
+      const response = await api.post(endpoints.BNI_DISTRICTS, { name, stateId });
+      return response.data; // { status, data: { id, stateId, name } }
+    } catch (err) {
+      const msg = err?.response?.data?.message || 'Failed to add district';
       return rejectWithValue(msg);
     }
   }
@@ -1104,6 +1164,53 @@ const AuthSlice = createSlice({
   state.bniCitiesLoading = false;
   state.bniCitiesError = action.payload;
   state.bniCities = [];
+})
+.addCase(fetchBniStates.pending, (state) => {
+  state.bniStatesLoading = true;
+})
+.addCase(fetchBniStates.fulfilled, (state, action) => {
+  state.bniStatesLoading = false;
+  state.bniStates = action.payload?.data || [];
+})
+.addCase(fetchBniStates.rejected, (state) => {
+  state.bniStatesLoading = false;
+  state.bniStates = [];
+})
+.addCase(addBniState.pending, (state) => {
+  state.bniStateAdding = true;
+})
+.addCase(addBniState.fulfilled, (state, action) => {
+  state.bniStateAdding = false;
+  if (action.payload?.data) {
+    state.bniStates = [...state.bniStates, action.payload.data];
+  }
+})
+.addCase(addBniState.rejected, (state) => {
+  state.bniStateAdding = false;
+})
+.addCase(fetchBniDistricts.pending, (state) => {
+  state.bniDistrictsLoading = true;
+  state.bniDistricts = [];
+})
+.addCase(fetchBniDistricts.fulfilled, (state, action) => {
+  state.bniDistrictsLoading = false;
+  state.bniDistricts = action.payload?.data || [];
+})
+.addCase(fetchBniDistricts.rejected, (state) => {
+  state.bniDistrictsLoading = false;
+  state.bniDistricts = [];
+})
+.addCase(addBniDistrict.pending, (state) => {
+  state.bniDistrictAdding = true;
+})
+.addCase(addBniDistrict.fulfilled, (state, action) => {
+  state.bniDistrictAdding = false;
+  if (action.payload?.data) {
+    state.bniDistricts = [...state.bniDistricts, action.payload.data];
+  }
+})
+.addCase(addBniDistrict.rejected, (state) => {
+  state.bniDistrictAdding = false;
 })
 .addCase(addBniCity.pending, (state) => {
   state.bniCityAdding = true;

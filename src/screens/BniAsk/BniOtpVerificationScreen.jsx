@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
   Alert,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
+import { useOtpVerify, getHash } from 'react-native-otp-verify';
 import BniLogo from './components/BniLogo';
 import { COLORS, FONTS } from './theme';
 import {
@@ -24,23 +25,84 @@ import {
 } from '../../redux/reducers/auth';
 
 const BniOtpVerificationScreen = ({ navigation, route }) => {
-  const [otp, setOtp] = useState('');
-  const inputRef = useRef(null);
+  const [otp, setOtp] = useState(['', '', '', '']);
+  const inputRefs = useRef([]);
   const role = route?.params?.role || 'user';
   const mobile = route?.params?.mobile || '';
   const dispatch = useDispatch();
   const { loading } = useSelector((state) => state.Auth);
 
+  const otpValue = otp.join('');
+  const submittedOtp = useRef('');
+
+  // Listen for the incoming SMS via the Android SMS Retriever API and
+  // auto-fill the OTP boxes as soon as it arrives (Platform.OS === 'android' only;
+  // the hook no-ops on iOS).
+  const { otp: smsOtp } = useOtpVerify({ numberOfDigits: 4 });
+
+  useEffect(() => {
+    if (smsOtp) {
+      setOtp(smsOtp.split('').slice(0, 4));
+    }
+  }, [smsOtp]);
+
+  // Log the app signature hash the backend must append to the OTP SMS text
+  // for the SMS Retriever API to detect it (see console for the value).
+  useEffect(() => {
+    getHash()
+      .then((hash) => console.log('[SMS Retriever] app hash:', hash))
+      .catch((err) => console.log('[SMS Retriever] getHash error:', err));
+  }, []);
+
+  // Auto-submit once the OTP is filled (typed, pasted, or autofilled from SMS)
+  useEffect(() => {
+    if (otpValue.length === 4 && !loading && submittedOtp.current !== otpValue) {
+      submittedOtp.current = otpValue;
+      handleVerify();
+    }
+    if (otpValue.length < 4) submittedOtp.current = '';
+  }, [otpValue]);
+
+  const handleChange = (text, index) => {
+    const digits = text.replace(/\D/g, '');
+
+    if (digits.length > 1) {
+      // Handles a full code being pasted or autofilled into a single box
+      const newOtp = ['', '', '', ''];
+      digits.slice(0, 4).split('').forEach((d, i) => {
+        newOtp[i] = d;
+      });
+      setOtp(newOtp);
+      const nextIndex = Math.min(digits.length, 3);
+      inputRefs.current[nextIndex]?.focus();
+      return;
+    }
+
+    const newOtp = [...otp];
+    newOtp[index] = digits;
+    setOtp(newOtp);
+
+    if (digits && index < 3) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyPress = (e, index) => {
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
   const handleVerify = async () => {
-    if (otp.length !== 4) {
+    if (otpValue.length !== 4) {
       Alert.alert('Invalid OTP', 'Please enter the 4-digit code.');
       return;
     }
 
     const action =
       role === 'vendor'
-        ? verifyVendorLoginOtp({ mobile, otp })
-        : verifyLoginOtp({ mobile, otp });
+        ? verifyVendorLoginOtp({ mobile, otp: otpValue })
+        : verifyLoginOtp({ mobile, otp: otpValue });
     const resultAction = await dispatch(action);
 
     const isFulfilled =
@@ -96,21 +158,21 @@ const BniOtpVerificationScreen = ({ navigation, route }) => {
 
           <View style={styles.otpRow}>
             {[0, 1, 2, 3].map((i) => (
-              <View key={i} style={[styles.otpBox, otp.length === i && styles.otpBoxActive]}>
-                <Text style={styles.otpDigit}>{otp[i] || ''}</Text>
-              </View>
+              <TextInput
+                key={i}
+                ref={(ref) => (inputRefs.current[i] = ref)}
+                style={[styles.otpBox, otp[i] && styles.otpBoxActive]}
+                value={otp[i]}
+                onChangeText={(text) => handleChange(text, i)}
+                onKeyPress={(e) => handleKeyPress(e, i)}
+                keyboardType="number-pad"
+                maxLength={i === 0 ? 4 : 1}
+                textContentType="oneTimeCode"
+                autoComplete="sms-otp"
+                importantForAutofill="yes"
+                autoFocus={i === 0}
+              />
             ))}
-
-            <TextInput
-              ref={inputRef}
-              style={styles.hiddenInput}
-              value={otp}
-              onChangeText={(text) => setOtp(text.replace(/\D/g, '').slice(0, 4))}
-              keyboardType="number-pad"
-              maxLength={4}
-              autoFocus
-              caretHidden
-            />
           </View>
 
           <View style={styles.resendRow}>
@@ -161,7 +223,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginTop: 24,
     marginBottom: 16,
-    position: 'relative',
   },
   otpBox: {
     width: 50,
@@ -170,21 +231,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.inputBg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    textAlign: 'center',
+    fontFamily: FONTS.bold,
+    fontSize: 20,
+    color: COLORS.textDark,
     marginHorizontal: 6,
   },
   otpBoxActive: { borderColor: COLORS.primary },
-  otpDigit: { fontFamily: FONTS.bold, fontSize: 20, color: COLORS.textDark },
-  hiddenInput: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    opacity: 0,
-    fontSize: 20,
-  },
   resendRow: { flexDirection: 'row', marginBottom: 20 },
   resendText: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.textGray },
   resendLink: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.primary },

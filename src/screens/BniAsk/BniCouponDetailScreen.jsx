@@ -44,7 +44,11 @@ const BniCouponDetailScreen = ({ navigation, route }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       <ImageBackground
-        source={coupon.imageUrl || coupon.image ? { uri: coupon.imageUrl || coupon.image } : undefined}
+        source={
+          coupon.imageUrl || coupon.image
+            ? { uri: coupon.imageUrl || coupon.image }
+            : require('../../assets/homebanner.png')
+        }
         style={[styles.banner, { paddingTop: insets.top + 16 }]}
         imageStyle={styles.bannerImage}
       >
@@ -54,9 +58,9 @@ const BniCouponDetailScreen = ({ navigation, route }) => {
       </ImageBackground>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.discountHeading}>
+        {/* <Text style={styles.discountHeading}>
           Get Upto{'\n'}{discountValue}{discountSuffix}
-        </Text>
+        </Text> */}
 
         <View style={styles.discountBadge}>
           <Text style={styles.discountBadgeText}>{coupon.title}</Text>

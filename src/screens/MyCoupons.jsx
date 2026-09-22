@@ -336,7 +336,7 @@ import {
 } from "react-native-responsive-dimensions";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCategoriesWithVendors } from "../redux/reducers/auth";
+import { fetchCategoriesWithVendors, fetchUserProfile } from "../redux/reducers/auth";
 import CategorySkeleton from '../components/CategorySkeleton';
 import BniLogo from './BniAsk/components/BniLogo';
 const MyCoupons = () => {
@@ -344,13 +344,20 @@ const MyCoupons = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
-  const { categories, categoriesLoading, categoriesError } = useSelector(
+  const { categories, categoriesLoading, categoriesError, profile, userId } = useSelector(
     (state) => state.Auth
   );
 
   useEffect(() => {
     dispatch(fetchCategoriesWithVendors());
   }, [dispatch]);
+
+  // Make sure the header avatar is available even if Home hasn't loaded the profile yet
+  useEffect(() => {
+    if (userId && !profile) {
+      dispatch(fetchUserProfile(userId));
+    }
+  }, [dispatch, userId, profile]);
 
   // Horizontal Store Card
   const renderStoreCard = ({ item }) => (
@@ -430,7 +437,7 @@ const MyCoupons = () => {
         </View>
         <TouchableOpacity  onPress={()=>{navigation.navigate("Profile")}} >
           <Image
-            source={require("../assets/profile1.png")}
+            source={profile?.profile ? { uri: profile.profile } : require("../assets/profile1.png")}
             style={styles.profileImage}
           />
         </TouchableOpacity>

@@ -26,7 +26,7 @@ const COLORS = {
   successBg: '#00B341',
 };
 
-const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=400&q=80';
+const DEFAULT_IMAGE = require('../../assets/homebanner.png'); // used when a coupon has no image
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
@@ -68,7 +68,10 @@ const BniMyCouponsScreen = ({ navigation }) => {
   const renderCouponCard = ({ item }) => (
     <View style={styles.couponCard}>
       {/* Left Image */}
-      <Image source={{ uri: item.imageUrl || item.image || DEFAULT_IMAGE }} style={styles.couponImage} />
+      <Image
+        source={item.imageUrl || item.image ? { uri: item.imageUrl || item.image } : DEFAULT_IMAGE}
+        style={styles.couponImage}
+      />
 
       {/* Center Details */}
       <View style={styles.couponDetails}>

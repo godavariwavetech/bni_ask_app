@@ -18,6 +18,9 @@ export const endpoints = {
   VENDOR_COUPONS: "vendor",
   LIST_BNI_CATEGORIES: "bni/categories",
   BNI_CITIES: "bni/cities",
+  BNI_STATES: "bni/states",
+  BNI_DISTRICTS: "bni/districts",
   BNI_INDUSTRIES: "bni/industries",
-  BNI_CONNECTIONS: "bni/connections"
+  BNI_CONNECTIONS: "bni/connections",
+  
 };

@@ -470,6 +470,7 @@ const QRScannerScreen = ({ route, navigation }) => {
   const { coupon } = route.params || {};
   const [showSuccess, setShowSuccess] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
+  const processing = useRef(false); // blocks repeat onRead callbacks while a scan is being handled
 const { userId } = useSelector((state) => state.Auth);
   const startAnimation = () => {
     Animated.spring(scaleAnim, {
@@ -483,13 +484,13 @@ const { userId } = useSelector((state) => state.Auth);
   const validateScannedId = (rawData) => {
     let scannedId = rawData?.trim();
 
-    if (!coupon?.couponId) {
-      console.log('❌ No coupon.couponId found');
+    if (!coupon?.vendorId) {
+      console.log('❌ No coupon.vendorId found');
       return false;
     }
 
-    const isMatch = String(scannedId) === String(coupon.couponId);
-    console.log(`✅ Comparing QR:"${scannedId}" vs CouponID:"${coupon.couponId}" = ${isMatch}`);
+    const isMatch = String(scannedId) === String(coupon.vendorId);
+    console.log(`✅ Comparing QR:"${scannedId}" vs VendorID:"${coupon.vendorId}" = ${isMatch}`);
     
     return isMatch;
   };
@@ -529,9 +530,11 @@ const { userId } = useSelector((state) => state.Auth);
   //   }, 2800);
   // };
 const onSuccess = async (e) => {
+  if (processing.current) return;
+  processing.current = true;
+
   console.log('🔍 DEBUG - Raw QR data:', e?.data);
-  console.log('🔍 DEBUG - Coupon object:', coupon);
-  console.log('🔍 DEBUG - Coupon couponId:', coupon?.couponId);
+  console.log('🔍 DEBUG - Coupon vendorId:', coupon?.vendorId);
 
   const rawData = e?.data;
   const isValid = validateScannedId(rawData);
@@ -540,13 +543,17 @@ const onSuccess = async (e) => {
     Vibration.vibrate(150);
   Alert.alert(
   'Invalid QR Code',
-  'The scanned QR code does not match this offer.\n\nPlease scan the correct QR code displayed at the store for this coupon.',
+  'The scanned QR code does not match this offer.\n\nPlease scan the correct QR code displayed at the store for this coupon.' + `
+
+[debug] Scanned: "${rawData}"
+Expected vendorId: "${coupon?.vendorId}"`,
   [
     {
       text: 'OK',
       style: 'cancel',
     },
-  ]
+  ],
+  { onDismiss: () => { processing.current = false; } }
 );
     return;
   }
@@ -556,48 +563,57 @@ const onSuccess = async (e) => {
   setShowSuccess(true);
   startAnimation();
 
-  // Send usage to backend
-  if (userId) {  // ✅ Check userId exists
-    try {
-      const result = await dispatch(recordCouponUsage({
-        userId: userId,
-        couponId: coupon.couponId,
-        couponType:coupon.couponType,
-        rewardPoints:coupon.rewardPoints
-      })).unwrap();
-
-      console.log('✅ Coupon usage recorded:', result);
-    } catch (err) {
-      console.error('❌ Failed to record coupon usage:', err);
-      // Don't block navigation on API failure
-      Alert.alert('Notice', `Coupon applied locally!\n${err}`);
+  // Send usage to backend while the success animation plays (in parallel, not one after the other)
+  const usageRequest = (async () => {
+    if (!userId) {
+      console.warn('No userId - skipping coupon usage recording');
+      return;
     }
-  } else {
-    console.warn('⚠️ No userId - skipping coupon usage recording');
-  }
+    try {
+      console.log('[Flow] Sending coupon usage', {
+        userId,
+        couponId: coupon.couponId,
+        couponType: coupon.couponType,
+        rewardPoints: coupon.rewardPoints,
+      });
+      const result = await dispatch(
+        recordCouponUsage({
+          userId: userId,
+          couponId: coupon.couponId,
+          couponType: coupon.couponType,
+          rewardPoints: coupon.rewardPoints,
+        })
+      ).unwrap();
+      console.log('Coupon usage recorded:', result);
+    } catch (err) {
+      console.error('Failed to record coupon usage:', err);
+      // Don't block navigation on API failure
+      Alert.alert('Notice', 'Coupon applied locally!\n' + err);
+    }
+  })();
 
-  // Navigate after animation (regardless of API success)
-  setTimeout(() => {
-    setShowSuccess(false);
-    scaleAnim.setValue(0);
-    
-    // ✅ FIXED NAVIGATION for TabNavigator
-    navigation.navigate('TabNavigator', {  // Replace 'Tabs' with your TabNavigator name
-      screen: 'MyCouponHistory',
-      params: {
-        coupon: {
-          ...coupon,
-          scannedAt: new Date().toISOString(),
-          usageRecorded: !!userId,  // true if userId existed
-        },
-      }
-    });
-  }, 2800);
+  // Navigate once the animation has had ~2s AND the request has finished (regardless of API success)
+  await Promise.all([usageRequest, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  setShowSuccess(false);
+  scaleAnim.setValue(0);
+  processing.current = false;
+
+  navigation.navigate('TabNavigator', {
+    screen: 'MyCouponHistory',
+    params: {
+      coupon: {
+        ...coupon,
+        scannedAt: new Date().toISOString(),
+        usageRecorded: !!userId,
+      },
+    },
+  });
 };
 
 
   return (
     <View style={styles.container}>
+      {!showSuccess && (
       <QRCodeScanner
         onRead={onSuccess}
         flashMode="auto"
@@ -615,7 +631,7 @@ const onSuccess = async (e) => {
             )}
             {/* DEBUG: Show expected ID - Remove in production */}
             <Text style={[styles.vendorText, { fontSize: 12, color: '#ffeb3b' }]}>
-              Expected ID: {coupon?.couponId}
+              Expected ID: {coupon?.vendorId}
             </Text>
           </View>
         }
@@ -631,6 +647,7 @@ const onSuccess = async (e) => {
           </View>
         }
       />
+      )}
 
       {/* Rendered as a sibling overlay, not inside QRCodeScanner's topContent,
           so the back control stays visible and tappable even if the
@@ -648,7 +665,7 @@ const onSuccess = async (e) => {
 
       <Modal visible={showSuccess} transparent>
         <View style={styles.modalOverlay}>
-          <ConfettiCannon count={120} origin={{ x: -10, y: 0 }} fadeOut />
+          <ConfettiCannon count={60} origin={{ x: -10, y: 0 }} fadeOut />
 
           <Animated.View
             style={[

@@ -22,7 +22,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import QRScannerModal from '../screens/QRScannerModal';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllCoupons, fetchTrendingCoupons,fetchBniCoupons } from '../redux/reducers/auth';
+import { fetchAllCoupons, fetchTrendingCoupons, fetchBniCoupons, fetchUserProfile } from '../redux/reducers/auth';
 import { CouponGridSkeleton, TrendingSkeleton } from '../components/SkeletonLoader';
 import BniLogo from './BniAsk/components/BniLogo';
 
@@ -43,6 +43,7 @@ const Home = ({ navigation, route }) => {
     couponsError,
     userId,
     bniCoupons = [],     // <--- Added
+    profile,
   bniLoading,
   } = useSelector((state) => state.Auth);
 
@@ -57,6 +58,7 @@ const Home = ({ navigation, route }) => {
       dispatch(fetchTrendingCoupons(userId)),
       dispatch(fetchAllCoupons(userId)),
       dispatch(fetchBniCoupons(userId)),
+      dispatch(fetchUserProfile(userId)),
     ]);
   }, [dispatch, userId]);
 
@@ -95,6 +97,7 @@ const Home = ({ navigation, route }) => {
   };
 
   const handleCardPress = (coupon) => {
+    console.log('[Flow] Home → CoffeeOfferScreen, coupon:', JSON.stringify(coupon, null, 2));
     navigation.navigate('CoffeeOfferScreen', { coupon });
   };
 
@@ -126,23 +129,23 @@ const renderTrendingCard = ({ item }) => {
         {/* RIGHT SECTION */}
        <View style={styles.bniRightSection}>
   <Image
-    source={{ uri: item.vendorLogo }}
+    source={{ uri: item.imageUrl }}
     style={styles.bniVendorLogo}
     resizeMode="cover" // Use cover to fill the 100% width/height
   />
 </View>
 
-        {/* USED OVERLAY */}
+        {/* USED BADGE */}
         {isUsed && (
-          <View style={styles.usedOverlay}>
-            <Text style={styles.usedText}>USED</Text>
+          <View style={styles.usedBadge}>
+            <Text style={styles.usedBadgeText}>USED</Text>
           </View>
         )}
       </TouchableOpacity>
     </View>
   );
 };
- 
+
 const renderBniCard = ({ item }) => {
   const isUsed = item.isUsed === 1;
 
@@ -176,10 +179,10 @@ const renderBniCard = ({ item }) => {
   />
 </View>
 
-        {/* USED OVERLAY */}
+        {/* USED BADGE */}
         {isUsed && (
-          <View style={styles.usedOverlay}>
-            <Text style={styles.usedText}>USED</Text>
+          <View style={styles.usedBadge}>
+            <Text style={styles.usedBadgeText}>USED</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -197,11 +200,11 @@ const renderCouponCard = (coupon) => {
       {isUsed ? (
         <View>
           <View style={styles.imageContainer}>
-            <Image source={{ uri: coupon.shopImage }} style={styles.couponImage} resizeMode="cover" />
+            <Image source={{ uri: coupon.imageUrl }} style={styles.couponImage} resizeMode="cover" />
             <Image source={{ uri: coupon.vendorLogo }} style={styles.logoOverlay} resizeMode="cover" />
             {isUsed && (
-              <View style={styles.usedOverlay}>
-                <Text style={styles.usedText}>USED</Text>
+              <View style={styles.usedBadge}>
+                <Text style={styles.usedBadgeText}>USED</Text>
               </View>
             )}
           </View>
@@ -220,7 +223,7 @@ const renderCouponCard = (coupon) => {
       ) : (
         <TouchableOpacity onPress={() => handleCardPress(coupon)}>
           <View style={styles.imageContainer}>
-            <Image source={{ uri: coupon.shopImage }} style={styles.couponImage} resizeMode="cover" />
+            <Image source={{ uri: coupon.imageUrl }} style={styles.couponImage} resizeMode="cover" />
             <Image source={{ uri: coupon.vendorLogo }} style={styles.logoOverlay} resizeMode="cover" />
           </View>
           <View style={styles.couponContent}>
@@ -263,7 +266,10 @@ const renderCouponCard = (coupon) => {
             <BniLogo style={styles.profileImage1} />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate("Profile")}>
-            <Image source={require('../assets/profile1.png')} style={styles.profileImage} />
+            <Image
+              source={profile?.profile ? { uri: profile.profile } : require('../assets/profile1.png')}
+              style={styles.profileImage}
+            />
           </TouchableOpacity>
         </View>
 
@@ -402,21 +408,29 @@ const styles = StyleSheet.create({
   couponTitle: { fontSize: 14, fontWeight: '600', color: '#000000', flex: 1, fontFamily:"SF-Pro-Display-Bold" },
   couponSubtitle: { fontSize: 12, color: '#666666', marginBottom: 4,     fontFamily:"SF-Pro-Display-Regular" },
   couponCodeText: { fontSize: 13, fontWeight: '600', color: '#000000',     fontFamily:"SF-Pro-Display-Semibold" },
-  usedOverlay: {
+  usedBadge: {
   position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  backgroundColor: 'rgba(0,0,0,0.6)',
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderRadius: 12,
+  top: 8,
+  right: 8,
+  backgroundColor: '#D90429',
+  paddingHorizontal: 10,
+  paddingVertical: 4,
+  borderRadius: 8,
+  borderWidth: 1,
+  borderColor: '#FFFFFF',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.3,
+  shadowRadius: 3,
+  elevation: 6,
+  zIndex: 30,
 },
-usedText: {
-  color: '#e61414ff',
-  fontSize: 18,
+usedBadgeText: {
+  color: '#ffffff',
+  fontSize: 11,
   fontWeight: 'bold',
+  letterSpacing: 0.8,
+  textTransform: 'uppercase',
   fontFamily: 'SF-Pro-Display-Bold',
 },
 disabledContent: {
