@@ -1,3 +1,4 @@
+
 // import React, { useEffect, useRef, useState } from 'react';
 // import {
 //   View,
@@ -38,8 +39,8 @@
 // const getCityName = (item) => item?.name ?? item?.cityName ?? '';
 
 // const COLORS = {
-//   primary: '#0250B7',
-//   primaryLight: '#E8F0FC',
+//   primary: '#C92038', // BNI Red
+//   primaryLight: '#FFF0F3',
 //   white: '#FFFFFF',
 //   textDark: '#1A1A1A',
 //   textGray: '#666666',
@@ -96,7 +97,7 @@
 
 //     if (debounceRef.current) clearTimeout(debounceRef.current);
 //     debounceRef.current = setTimeout(() => {
-//       dispatch(searchBniConnections(query));
+//       // dispatch(searchBniConnections(query));
 //     }, 400);
 
 //     return () => clearTimeout(debounceRef.current);
@@ -105,7 +106,7 @@
 //   useEffect(() => {
 //     if (subTab === 'Given' && vendorId) {
 //       setShowAddForm(false);
-//       dispatch(fetchGivenBniConnection(vendorId));
+//       // dispatch(fetchGivenBniConnection(vendorId));
 //     }
 //   }, [dispatch, subTab, vendorId]);
 
@@ -274,14 +275,18 @@
 //       {/* Conditional Rendering Based on Active Tab */}
 //       {subTab === 'Ask' ? (
 //         <View style={{ flex: 1 }}>
+//           {/*
+//           // Logo Area
 //           <View style={styles.logoContainer}>
 //             <Image
-//               source={require('../../assets/myconnections.png')}
+//               source={require('../../assets/applogohome.png')}
 //               style={styles.logoImage}
 //               resizeMode="contain"
 //             />
+//             <Text style={styles.headerSubtitle}>CONNECT | COLLABORATE | GROW</Text>
 //           </View>
 
+//           // Search Bar
 //           <View style={styles.searchContainer}>
 //             <Feather name="search" size={18} color={COLORS.textLight} />
 //             <TextInput
@@ -300,10 +305,12 @@
 //             </View>
 //           ) : (
 //             <>
+//               // Results Count
 //               <Text style={styles.resultsCount}>
 //                 {bniConnectionsLoading ? 'Searching...' : `${filtered.length} Businesses Found`}
 //               </Text>
 
+//               // List
 //               {bniConnectionsLoading ? (
 //                 <ActivityIndicator style={{ marginTop: 24 }} size="small" color={COLORS.primary} />
 //               ) : (
@@ -320,10 +327,16 @@
 //               )}
 //             </>
 //           )}
+//           */}
+
+//           <View style={styles.emptyGivenContainer}>
+//             <Text style={styles.emptyText}>Coming soon</Text>
+//           </View>
 //         </View>
 //       ) : (
 //         <View style={{ flex: 1 }}>
-//           {givenConnectionLoading ? (
+//           {/*
+//           givenConnectionLoading ? (
 //             <ActivityIndicator style={{ marginTop: 40 }} size="small" color={COLORS.primary} />
 //           ) : showAddForm ? (
 //             <KeyboardAvoidingView
@@ -619,7 +632,12 @@
 //                 <Text style={styles.addButtonText}>Add</Text>
 //               </TouchableOpacity>
 //             </View>
-//           )}
+//           )
+//           */}
+
+//           <View style={styles.emptyGivenContainer}>
+//             <Text style={styles.emptyText}>Coming soon</Text>
+//           </View>
 //         </View>
 //       )}
 //     </SafeAreaView>
@@ -677,8 +695,15 @@
 //     marginBottom: 20,
 //   },
 //   logoImage: {
-//     width: 180,
-//     height: 180,
+//     width: 150,
+//     height: 65,
+//   },
+//   headerSubtitle: { 
+//     fontSize: 9, 
+//     color: COLORS.textGray, 
+//     letterSpacing: 2, 
+//     marginTop: 4,
+//     fontWeight: '500',
 //   },
 
 //   // Search
@@ -971,6 +996,8 @@
 //     padding: 6,
 //   },
 // });
+
+
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -1069,7 +1096,7 @@ const BniConnectionsScreen = ({ navigation }) => {
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      // dispatch(searchBniConnections(query));
+      dispatch(searchBniConnections(query));
     }, 400);
 
     return () => clearTimeout(debounceRef.current);
@@ -1078,7 +1105,7 @@ const BniConnectionsScreen = ({ navigation }) => {
   useEffect(() => {
     if (subTab === 'Given' && vendorId) {
       setShowAddForm(false);
-      // dispatch(fetchGivenBniConnection(vendorId));
+      dispatch(fetchGivenBniConnection(vendorId));
     }
   }, [dispatch, subTab, vendorId]);
 
@@ -1247,8 +1274,7 @@ const BniConnectionsScreen = ({ navigation }) => {
       {/* Conditional Rendering Based on Active Tab */}
       {subTab === 'Ask' ? (
         <View style={{ flex: 1 }}>
-          {/*
-          // Logo Area
+          {/* Logo Area */}
           <View style={styles.logoContainer}>
             <Image
               source={require('../../assets/applogohome.png')}
@@ -1258,7 +1284,7 @@ const BniConnectionsScreen = ({ navigation }) => {
             <Text style={styles.headerSubtitle}>CONNECT | COLLABORATE | GROW</Text>
           </View>
 
-          // Search Bar
+          {/* Search Bar */}
           <View style={styles.searchContainer}>
             <Feather name="search" size={18} color={COLORS.textLight} />
             <TextInput
@@ -1277,12 +1303,12 @@ const BniConnectionsScreen = ({ navigation }) => {
             </View>
           ) : (
             <>
-              // Results Count
+              {/* Results Count */}
               <Text style={styles.resultsCount}>
                 {bniConnectionsLoading ? 'Searching...' : `${filtered.length} Businesses Found`}
               </Text>
 
-              // List
+              {/* List */}
               {bniConnectionsLoading ? (
                 <ActivityIndicator style={{ marginTop: 24 }} size="small" color={COLORS.primary} />
               ) : (
@@ -1299,16 +1325,10 @@ const BniConnectionsScreen = ({ navigation }) => {
               )}
             </>
           )}
-          */}
-
-          <View style={styles.emptyGivenContainer}>
-            <Text style={styles.emptyText}>Coming soon</Text>
-          </View>
         </View>
       ) : (
         <View style={{ flex: 1 }}>
-          {/*
-          givenConnectionLoading ? (
+          {givenConnectionLoading ? (
             <ActivityIndicator style={{ marginTop: 40 }} size="small" color={COLORS.primary} />
           ) : showAddForm ? (
             <KeyboardAvoidingView
@@ -1604,12 +1624,7 @@ const BniConnectionsScreen = ({ navigation }) => {
                 <Text style={styles.addButtonText}>Add</Text>
               </TouchableOpacity>
             </View>
-          )
-          */}
-
-          <View style={styles.emptyGivenContainer}>
-            <Text style={styles.emptyText}>Coming soon</Text>
-          </View>
+          )}
         </View>
       )}
     </SafeAreaView>
