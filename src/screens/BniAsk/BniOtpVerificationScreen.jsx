@@ -14,7 +14,6 @@ import {
   Alert,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { useOtpVerify, getHash } from 'react-native-otp-verify';
 import BniLogo from './components/BniLogo';
 import { COLORS, FONTS } from './theme';
 import {
@@ -23,6 +22,12 @@ import {
   verifyLoginOtp,
   verifyVendorLoginOtp,
 } from '../../redux/reducers/auth';
+
+// react-native-otp-verify is Android-only (SMS Retriever). It has no iOS native
+// module and throws as soon as it is loaded on iOS, crashing the app, so only
+// require it on Android. iOS autofills the code via textContentType="oneTimeCode".
+const OtpVerify = Platform.OS === 'android' ? require('react-native-otp-verify') : null;
+const useSmsOtp = OtpVerify ? OtpVerify.useOtpVerify : () => ({ otp: null });
 
 const BniOtpVerificationScreen = ({ navigation, route }) => {
   const [otp, setOtp] = useState(['', '', '', '']);
@@ -36,9 +41,8 @@ const BniOtpVerificationScreen = ({ navigation, route }) => {
   const submittedOtp = useRef('');
 
   // Listen for the incoming SMS via the Android SMS Retriever API and
-  // auto-fill the OTP boxes as soon as it arrives (Platform.OS === 'android' only;
-  // the hook no-ops on iOS).
-  const { otp: smsOtp } = useOtpVerify({ numberOfDigits: 4 });
+  // auto-fill the OTP boxes as soon as it arrives (Android only; a no-op on iOS).
+  const { otp: smsOtp } = useSmsOtp({ numberOfDigits: 4 });
 
   useEffect(() => {
     if (smsOtp) {
@@ -49,7 +53,8 @@ const BniOtpVerificationScreen = ({ navigation, route }) => {
   // Log the app signature hash the backend must append to the OTP SMS text
   // for the SMS Retriever API to detect it (see console for the value).
   useEffect(() => {
-    getHash()
+    if (!OtpVerify) return;
+    OtpVerify.getHash()
       .then((hash) => console.log('[SMS Retriever] app hash:', hash))
       .catch((err) => console.log('[SMS Retriever] getHash error:', err));
   }, []);
