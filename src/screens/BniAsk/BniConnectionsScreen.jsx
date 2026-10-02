@@ -1016,6 +1016,7 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import Feather from 'react-native-vector-icons/Feather';
@@ -1050,6 +1051,7 @@ const COLORS = {
 
 const BniConnectionsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
   const [subTab, setSubTab] = useState('Ask'); // 'Ask' or 'Given'
   const [search, setSearch] = useState('');
@@ -1250,7 +1252,7 @@ const BniConnectionsScreen = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       {/* Top Toggle Tabs */}
-      <View style={[styles.subTabRow, { marginTop: insets.top + 16 }]}>
+      <View style={[styles.subTabRow, { marginTop: topInset + 16 }]}>
         <TouchableOpacity
           style={[styles.subTabButton, subTab === 'Ask' ? styles.subTabButtonActive : styles.subTabButtonInactive]}
           onPress={() => setSubTab('Ask')}

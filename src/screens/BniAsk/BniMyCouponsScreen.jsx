@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import Feather from 'react-native-vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { listVendorCoupons, deleteVendorCoupon } from '../../redux/reducers/auth';
@@ -37,6 +38,7 @@ const formatDate = (dateStr) => {
 
 const BniMyCouponsScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
   const { vendorId, vendorCouponsList, vendorCouponsListLoading, vendorCouponActionLoading } =
     useSelector((state) => state.Auth);
@@ -112,7 +114,7 @@ const BniMyCouponsScreen = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: topInset + 16 }]}>
         <Text style={styles.headerTitle}>My Coupons</Text>
       </View>
 

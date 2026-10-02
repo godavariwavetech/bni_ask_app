@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
@@ -46,6 +47,7 @@ const formatDate = (dateStr) => {
 
 const BniVendorHomeScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
   const {
     vendorId,
@@ -81,7 +83,7 @@ const BniVendorHomeScreen = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.header, { paddingTop: topInset + 12 }]}>
         <Image
           source={require('../../assets/applogohome.png')}
           style={styles.headerLogo}

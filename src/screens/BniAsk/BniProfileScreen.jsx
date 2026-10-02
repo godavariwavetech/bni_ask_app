@@ -443,6 +443,7 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -451,6 +452,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS, FONTS } from './theme';
 import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories } from '../../redux/reducers/auth';
 import VendorTermsModal from './components/VendorTermsModal';
+import DeleteAccountModal from '../../components/DeleteAccountModal';
 
 const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
 const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
@@ -465,6 +467,7 @@ const MENU_ITEMS = [
 
 const BniProfileScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
   const { vendorId, vendorProfile, loading, bniCategories, bniCategoriesLoading } = useSelector(
     (state) => state.Auth
@@ -479,6 +482,8 @@ const BniProfileScreen = ({ navigation }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [shopImageUri, setShopImageUri] = useState(null);
   const [shopImageName, setShopImageName] = useState('');
   const [shopImageBase64, setShopImageBase64] = useState('');
@@ -613,6 +618,22 @@ const BniProfileScreen = ({ navigation }) => {
     ]);
   };
 
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    try {
+      // TODO: call the delete-vendor-account API here. On success, clear the
+      // session like handleLogout does:
+      //   await AsyncStorage.clear();
+      //   dispatch(logout());
+      //   navigation.reset({ index: 0, routes: [{ name: 'BniLoginScreen' }] });
+      setShowDeleteModal(false);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to delete account. Please try again.');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   if (loading && !vendorProfile) {
     return (
       <View style={styles.loadingContainer}>
@@ -626,7 +647,7 @@ const BniProfileScreen = ({ navigation }) => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: topInset + 16 }]}>
         <Text style={styles.headerTitle}>Profile</Text>
         <TouchableOpacity onPress={() => setEditing((e) => !e)}>
           <Feather name={editing ? 'x' : 'edit-2'} size={20} color={COLORS.primary} />
@@ -826,9 +847,20 @@ const BniProfileScreen = ({ navigation }) => {
           <Feather name="log-out" size={18} color={COLORS.primary} />
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity style={styles.deleteAccountButton} onPress={() => setShowDeleteModal(true)}>
+          <Feather name="trash-2" size={18} color="#D32F2F" />
+          <Text style={styles.deleteAccountText}>Delete Account</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <VendorTermsModal visible={showTermsModal} onClose={() => setShowTermsModal(false)} />
+      <DeleteAccountModal
+        visible={showDeleteModal}
+        loading={deletingAccount}
+        onCancel={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteAccount}
+      />
     </SafeAreaView>
   );
 };
@@ -981,6 +1013,24 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.semibold,
     fontSize: 14,
     color: COLORS.primary,
+    marginLeft: 8,
+  },
+  deleteAccountButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 20,
+    marginTop: 12,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FFCDD2',
+    backgroundColor: '#FFEBEE',
+  },
+  deleteAccountText: {
+    fontFamily: FONTS.semibold,
+    fontSize: 14,
+    color: '#D32F2F',
     marginLeft: 8,
   },
 });

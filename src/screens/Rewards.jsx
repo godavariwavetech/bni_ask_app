@@ -270,12 +270,14 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../utils/useHeaderTopInset';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchUserProfile } from '../redux/reducers/auth';
 import { fetchRewardsCoupons } from '../redux/reducers/auth';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 const Rewards = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
 
   const { profile, loading: profileLoading } = useSelector((state) => state.Auth);
@@ -398,7 +400,7 @@ const handleSubmitPoints = () => {
       style={[
         styles.container,
         {
-          paddingTop: insets.top,
+          paddingTop: topInset,
           paddingBottom: (Platform.OS === 'ios' ? 85 : 65) + insets.bottom,
         },
       ]}

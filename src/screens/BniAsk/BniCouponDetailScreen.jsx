@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
-  SafeAreaView,
+  Platform,
   ScrollView,
   ImageBackground,
 } from 'react-native';
@@ -40,8 +40,13 @@ const BniCouponDetailScreen = ({ navigation, route }) => {
     .filter(Boolean);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
+    // Plain View (not SafeAreaView) so the banner runs up behind the status bar
+    // instead of leaving a white strip above it; insets.top keeps the back button clear.
+    <View style={styles.container}>
+      <StatusBar
+        barStyle={Platform.OS === 'ios' ? 'light-content' : 'dark-content'}
+        backgroundColor={COLORS.white}
+      />
 
       <ImageBackground
         source={
@@ -121,7 +126,7 @@ const BniCouponDetailScreen = ({ navigation, route }) => {
           <Text style={styles.editText}>Edit</Text>
         </TouchableOpacity>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

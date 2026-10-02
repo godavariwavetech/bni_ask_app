@@ -337,6 +337,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../utils/useHeaderTopInset';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import DatePicker from 'react-native-date-picker';
@@ -349,6 +350,7 @@ const { width } = Dimensions.get('window');
 
 const MyCouponHistory = ({ navigation }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
 
   const { userId } = useSelector((state) => state.Auth);
@@ -514,7 +516,7 @@ if (filteredCouponHistory.length === 0) {
     <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F5F5' }}>
       <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
 
-      <View style={[styles.container, { paddingTop: insets.top + 15 }]}>
+      <View style={[styles.container, { paddingTop: topInset + 15 }]}>
         {/* Header */}
         <View style={styles.header}>
          

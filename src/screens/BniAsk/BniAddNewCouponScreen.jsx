@@ -15,6 +15,7 @@ import {
   Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useDispatch, useSelector } from 'react-redux';
 import DatePicker from 'react-native-date-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
@@ -46,6 +47,7 @@ const formatDate = (date) => {
 
 const BniAddNewCouponScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const dispatch = useDispatch();
   const { vendorId, vendorCouponActionLoading, bniCategories, bniCategoriesLoading } = useSelector(
     (state) => state.Auth
@@ -194,7 +196,7 @@ const BniAddNewCouponScreen = ({ navigation, route }) => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: topInset + 16 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Feather name="arrow-left" size={22} color={COLORS.textDark} />
         </TouchableOpacity>

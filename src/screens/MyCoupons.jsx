@@ -327,6 +327,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHeaderTopInset } from "../utils/useHeaderTopInset";
 import { useNavigation } from "@react-navigation/native";
 import LinearGradient from "react-native-linear-gradient";
 import {
@@ -341,6 +342,7 @@ import CategorySkeleton from '../components/CategorySkeleton';
 import BniLogo from './BniAsk/components/BniLogo';
 const MyCoupons = () => {
   const insets = useSafeAreaInsets();
+  const topInset = useHeaderTopInset();
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
@@ -429,7 +431,7 @@ const MyCoupons = () => {
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
 
       {/* Header */}
-      <View style={[styles.headerContainer,{paddingTop: insets.top+10}]}>
+      <View style={[styles.headerContainer,{paddingTop: topInset+10}]}>
         <View> 
           {/* <Text style={styles.cityText}>Rajahmundry</Text>
           <Text style={styles.addressText}>dr no 72-32-7, narayana ...</Text> */}
@@ -528,12 +530,16 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 20,
     // paddingVertical: 6,
+    // iOS TextInputs have no intrinsic vertical padding, so give the bar a fixed height.
+    height: 48,
     marginHorizontal: 15,
     marginTop: 8,
     // marginBottom: 20,
   },
   searchInput: {
     flex: 1,
+    height: '100%',
+    paddingVertical: 0,
     marginLeft: responsiveWidth(2),
     fontSize: responsiveFontSize(1.8),
     color: "#000",
