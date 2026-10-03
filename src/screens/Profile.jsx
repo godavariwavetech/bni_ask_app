@@ -18,7 +18,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchUserProfile, updateUserProfile, logout } from "../redux/reducers/auth"; // Add logout action
+import { fetchUserProfile, updateUserProfile, deleteUserAccount, logout } from "../redux/reducers/auth"; // Add logout action
 import AsyncStorage from "@react-native-async-storage/async-storage"; // For clearing local storage
 import DeleteAccountModal from "../components/DeleteAccountModal";
 
@@ -138,14 +138,13 @@ function Profile({ navigation }) {
   const handleDeleteAccount = async () => {
     setDeletingAccount(true);
     try {
-      // TODO: call the delete-user-account API here. On success, clear the
-      // session like handleLogout does:
-      //   await AsyncStorage.clear();
-      //   dispatch(logout());
-      //   navigation.reset({ index: 0, routes: [{ name: "BniLoginScreen" }] });
+      await dispatch(deleteUserAccount(userId)).unwrap();
       setShowDeleteModal(false);
+      await AsyncStorage.clear();
+      dispatch(logout());
+      navigation.reset({ index: 0, routes: [{ name: "BniLoginScreen" }] });
     } catch (error) {
-      Alert.alert("Error", "Failed to delete account. Please try again.");
+      Alert.alert("Error", typeof error === "string" ? error : "Failed to delete account. Please try again.");
     } finally {
       setDeletingAccount(false);
     }

@@ -230,6 +230,19 @@ export const updateUserProfile = createAsyncThunk(
     }
   }
 );
+
+export const deleteUserAccount = createAsyncThunk(
+  'auth/deleteUserAccount',
+  async (userId, { rejectWithValue }) => {
+    try {
+      const response = await api.delete(`/user/${userId}`);
+      return response.data;
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Failed to delete account';
+      return rejectWithValue(msg);
+    }
+  }
+);
 // ─────────────────────────────────────────────
 // Vendor Profile
 // ─────────────────────────────────────────────
@@ -254,6 +267,19 @@ export const updateVendorProfile = createAsyncThunk(
       return response.data; // { status, message, ... }
     } catch (err) {
       const msg = err?.response?.data?.message || err.message || 'Update failed';
+      return rejectWithValue(msg);
+    }
+  }
+);
+
+export const deleteVendorAccount = createAsyncThunk(
+  'auth/deleteVendorAccount',
+  async (vendorId, { rejectWithValue }) => {
+    try {
+      const response = await api.delete(`/vendors/${vendorId}`);
+      return response.data;
+    } catch (err) {
+      const msg = err?.response?.data?.message || err.message || 'Failed to delete account';
       return rejectWithValue(msg);
     }
   }

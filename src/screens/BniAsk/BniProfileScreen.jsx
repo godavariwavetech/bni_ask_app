@@ -450,7 +450,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from 'react-native-vector-icons/Feather';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS, FONTS } from './theme';
-import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories } from '../../redux/reducers/auth';
+import { fetchVendorProfile, updateVendorProfile, deleteVendorAccount, logout, fetchBniCategories } from '../../redux/reducers/auth';
 import VendorTermsModal from './components/VendorTermsModal';
 import DeleteAccountModal from '../../components/DeleteAccountModal';
 
@@ -621,14 +621,13 @@ const BniProfileScreen = ({ navigation }) => {
   const handleDeleteAccount = async () => {
     setDeletingAccount(true);
     try {
-      // TODO: call the delete-vendor-account API here. On success, clear the
-      // session like handleLogout does:
-      //   await AsyncStorage.clear();
-      //   dispatch(logout());
-      //   navigation.reset({ index: 0, routes: [{ name: 'BniLoginScreen' }] });
+      await dispatch(deleteVendorAccount(vendorId)).unwrap();
       setShowDeleteModal(false);
+      await AsyncStorage.clear();
+      dispatch(logout());
+      navigation.reset({ index: 0, routes: [{ name: 'BniLoginScreen' }] });
     } catch (error) {
-      Alert.alert('Error', 'Failed to delete account. Please try again.');
+      Alert.alert('Error', typeof error === 'string' ? error : 'Failed to delete account. Please try again.');
     } finally {
       setDeletingAccount(false);
     }
