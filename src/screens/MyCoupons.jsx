@@ -319,13 +319,13 @@ import {
   SafeAreaView,
   ScrollView,
   TextInput,
-  Image,
   TouchableOpacity,
   FlatList,
   StatusBar,
   Platform,
   ActivityIndicator,
 } from "react-native";
+import { Image } from '../components/CachedImage';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderTopInset } from "../utils/useHeaderTopInset";
 import { useNavigation } from "@react-navigation/native";

@@ -9,13 +9,13 @@ import {
   StyleSheet,
   StatusBar,
   SafeAreaView,
-  Image,
   ScrollView,
   FlatList,
   Platform,
   ActivityIndicator,
   RefreshControl, // ← Added
 } from 'react-native';
+import { Image } from '../components/CachedImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';

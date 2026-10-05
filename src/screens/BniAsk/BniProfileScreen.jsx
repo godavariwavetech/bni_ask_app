@@ -430,7 +430,6 @@
 // });
 import React, { useState, useEffect } from 'react';
 import {
-  Image,
   View,
   Text,
   TouchableOpacity,
@@ -442,6 +441,7 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { Image } from '../../components/CachedImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useFocusEffect } from '@react-navigation/native';

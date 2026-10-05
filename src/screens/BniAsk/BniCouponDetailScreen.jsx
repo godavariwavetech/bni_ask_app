@@ -7,8 +7,8 @@ import {
   StatusBar,
   Platform,
   ScrollView,
-  ImageBackground,
 } from 'react-native';
+import { ImageBackground } from '../../components/CachedImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';

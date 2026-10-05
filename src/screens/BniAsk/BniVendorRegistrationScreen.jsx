@@ -8,12 +8,12 @@ import {
   StatusBar,
   SafeAreaView,
   ScrollView,
-  Image,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
+import { Image } from '../../components/CachedImage';
 import Feather from 'react-native-vector-icons/Feather';
 import DatePicker from 'react-native-date-picker';
 import { launchImageLibrary } from 'react-native-image-picker';

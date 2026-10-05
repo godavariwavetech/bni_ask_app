@@ -8,9 +8,9 @@ import {
   StatusBar,
   SafeAreaView,
   ScrollView,
-  Image,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from '../../components/CachedImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderTopInset } from '../../utils/useHeaderTopInset';
 import { useDispatch, useSelector } from 'react-redux';

@@ -7,10 +7,10 @@ import {
   StatusBar,
   SafeAreaView,
   FlatList,
-  Image,
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { Image } from '../../components/CachedImage';
 import Feather from 'react-native-vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderTopInset } from '../../utils/useHeaderTopInset';

@@ -211,9 +211,9 @@ import {
   SafeAreaView,
   TouchableOpacity,
   FlatList,
-  Image,
   StatusBar,
 } from "react-native";
+import { Image } from '../components/CachedImage';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Ionicons from "react-native-vector-icons/Ionicons";

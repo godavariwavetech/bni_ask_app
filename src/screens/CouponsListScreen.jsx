@@ -663,11 +663,11 @@ import {
   TouchableOpacity,
   StatusBar,
   SafeAreaView,
-  Image,
   FlatList,
   ActivityIndicator,
   Dimensions,
 } from 'react-native';
+import { Image } from '../components/CachedImage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';

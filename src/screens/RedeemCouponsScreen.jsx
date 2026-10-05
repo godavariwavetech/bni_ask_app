@@ -192,10 +192,10 @@ import {
   StyleSheet,
   SafeAreaView,
   FlatList,
-  Image,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
+import { Image } from '../components/CachedImage';
 import { useSelector, useDispatch } from 'react-redux';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { fetchRedeemableCoupons } from '../redux/reducers/auth';
