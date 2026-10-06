@@ -1,7 +1,7 @@
 
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '../../utils/api';
-import { endpoints } from '../../config/config';
+import { endpoints, vendorRegistrationMirrorURL } from '../../config/config';
 
 const initialState = {
   message: null,
@@ -174,7 +174,13 @@ export const registerVendor = createAsyncThunk(
   'auth/registerVendor',
   async (payload, { rejectWithValue }) => {
     try {
-      const response = await api.post(endpoints.VENDOR_REGISTRATION, payload);
+      const [response] = await Promise.all([
+        api.post(endpoints.VENDOR_REGISTRATION, payload),
+        // Also register the vendor on the 2370 server; failure here doesn't block registration
+        api
+          .post(`${vendorRegistrationMirrorURL}/${endpoints.VENDOR_REGISTRATION}`, payload)
+          .catch(e => console.warn('Vendor registration on 2370 failed:', e?.message)),
+      ]);
       return response.data; // { status, message, vendorId, approvalStatus }
     } catch (err) {
       const msg =

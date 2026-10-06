@@ -1,4 +1,6 @@
 export const baseURL = 'https://mycitycoupons.in:7070/nodeapp';
+// Vendor registration is also sent to this server
+export const vendorRegistrationMirrorURL = 'https://mycitycoupons.in:2370/nodeapp';
 // export const baseURL = 'http://192.168.0.148:2370/nodeapp';
 
 export const endpoints = {
