@@ -450,6 +450,7 @@ import Feather from 'react-native-vector-icons/Feather';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS, FONTS } from './theme';
 import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories } from '../../redux/reducers/auth';
+import { unregisterFcmToken } from '../../hooks/useFcmTokenSync';
 import VendorTermsModal from './components/VendorTermsModal';
 
 const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
@@ -602,6 +603,7 @@ const BniProfileScreen = ({ navigation }) => {
         style: 'destructive',
         onPress: async () => {
           try {
+            await unregisterFcmToken(dispatch);
             await AsyncStorage.clear();
             dispatch(logout());
             navigation.reset({ index: 0, routes: [{ name: 'BniLoginScreen' }] });

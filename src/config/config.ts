@@ -24,5 +24,8 @@ export const endpoints = {
   BNI_DISTRICTS: "bni/districts",
   BNI_INDUSTRIES: "bni/industries",
   BNI_CONNECTIONS: "bni/connections",
-  
+  // FCM device tokens: POST user/:userId/device-token, vendor/:vendorId/device-token
+  DEVICE_TOKEN: "device-token",
+  REMOVE_DEVICE_TOKEN: "device-token/remove",
+
 };

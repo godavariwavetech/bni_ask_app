@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import { fetchVendorDashboard, listVendorCoupons } from '../../redux/reducers/auth';
+import useFcmTokenSync from '../../hooks/useFcmTokenSync';
 
 const COLORS = {
   primary: '#C92038', // BNI Red
@@ -53,6 +54,9 @@ const BniVendorHomeScreen = ({ navigation }) => {
     vendorCouponsList,
     vendorCouponsListLoading,
   } = useSelector((state) => state.Auth);
+
+  // Send the FCM token to the backend every time vendor Home is opened
+  useFcmTokenSync('vendor', vendorId);
 
   useFocusEffect(
     useCallback(() => {

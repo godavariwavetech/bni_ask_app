@@ -22,9 +22,11 @@ import Feather from 'react-native-vector-icons/Feather';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import QRScannerModal from '../screens/QRScannerModal';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllCoupons, fetchTrendingCoupons, fetchBniCoupons, fetchUserProfile } from '../redux/reducers/auth';
+import { fetchAllCoupons, fetchTrendingCoupons, fetchBniCoupons, fetchUserProfile, fetchBniCities, setSelectedCity } from '../redux/reducers/auth';
+import useFcmTokenSync from '../hooks/useFcmTokenSync';
 import { CouponGridSkeleton, TrendingSkeleton } from '../components/SkeletonLoader';
 import BniLogo from './BniAsk/components/BniLogo';
+import CityPickerModal from '../components/CityPickerModal';
 
 const Home = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
@@ -45,7 +47,36 @@ const Home = ({ navigation, route }) => {
     bniCoupons = [],     // <--- Added
     profile,
   bniLoading,
+    bniCities = [],
+    bniCitiesLoading,
+    selectedCity,
   } = useSelector((state) => state.Auth);
+
+  const [cityPickerVisible, setCityPickerVisible] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchBniCities());
+  }, [dispatch]);
+
+  // No city stored (fresh login after logout, or old account): use the profile's registered city, else ask
+  useEffect(() => {
+    if (selectedCity || bniCities.length === 0) return;
+    const fromProfile = bniCities.find((c) => c.id === Number(profile?.cityId));
+    if (fromProfile) {
+      dispatch(setSelectedCity(fromProfile));
+      setCityPickerVisible(false);
+    } else {
+      setCityPickerVisible(true);
+    }
+  }, [dispatch, selectedCity, bniCities, profile?.cityId]);
+
+  // Send the FCM token to the backend every time Home is opened
+  useFcmTokenSync('user', userId);
+
+  const handleCitySelect = (city) => {
+    dispatch(setSelectedCity(city));
+    setCityPickerVisible(false);
+  };
 
  
   const loadData = useCallback(async () => {
@@ -62,12 +93,12 @@ const Home = ({ navigation, route }) => {
     ]);
   }, [dispatch, userId]);
 
-  // Initial load
+  // Initial load; selectedCity.id is read inside the coupon thunks, so switching city reloads coupons
   useEffect(() => {
     if (isFocused && userId) {
       loadData();
     }
-  }, [isFocused, loadData, userId]);
+  }, [isFocused, loadData, userId, selectedCity?.id]);
 
   // Pull-to-refresh
   const onRefresh = useCallback(async () => {
@@ -265,12 +296,25 @@ const renderCouponCard = (coupon) => {
           <TouchableOpacity>
             <BniLogo style={styles.profileImage1} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.navigate("Profile")}>
-            <Image
-              source={profile?.profile ? { uri: profile.profile } : require('../assets/profile1.png')}
-              style={styles.profileImage}
-            />
-          </TouchableOpacity>
+          <View style={styles.headerRight}>
+            <TouchableOpacity
+              style={styles.cityChip}
+              activeOpacity={0.7}
+              onPress={() => setCityPickerVisible(true)}
+            >
+              <Feather name="map-pin" size={14} color="#003366" />
+              <Text style={styles.cityChipText} numberOfLines={1}>
+                {selectedCity?.name || 'Select City'}
+              </Text>
+              <Feather name="chevron-down" size={16} color="#003366" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate("Profile")}>
+              <Image
+                source={profile?.profile ? { uri: profile.profile } : require('../assets/profile1.png')}
+                style={styles.profileImage}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Search */}  
@@ -372,6 +416,16 @@ const renderCouponCard = (coupon) => {
         onClose={() => setScanModalVisible(false)}
         navigation={navigation}
       />
+
+      <CityPickerModal
+        visible={cityPickerVisible}
+        cities={bniCities}
+        loading={bniCitiesLoading}
+        selectedCity={selectedCity}
+        onSelect={handleCitySelect}
+        onClose={() => setCityPickerVisible(false)}
+        dismissable={!!selectedCity}
+      />
     </SafeAreaView>
   );
 };
@@ -383,6 +437,26 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 18 },
   profileImage1: { width: 150, height: 80, borderRadius: 20 },
   profileImage: { width: 40, height: 40, borderRadius: 20 },
+  headerRight: { flexDirection: 'row', alignItems: 'center' },
+  cityChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: 150,
+    marginRight: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#C9D6E5',
+    backgroundColor: '#F5F8FC',
+  },
+  cityChipText: {
+    flexShrink: 1,
+    marginHorizontal: 4,
+    fontSize: 13,
+    color: '#003366',
+    fontFamily: 'SF-Pro-Display-Semibold',
+  },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#003366', borderRadius: 25, paddingHorizontal: 20, marginHorizontal: 20, marginTop: 8, marginBottom: 20 },
   searchInput: { flex: 1, marginLeft: 12, fontSize: 15, color: '#FFFFFF' ,     fontFamily:"SF-Pro-Display-Regular"},
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 16 },

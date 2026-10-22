@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { launchImageLibrary } from "react-native-image-picker";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUserProfile, updateUserProfile, logout } from "../redux/reducers/auth"; // Add logout action
+import { unregisterFcmToken } from "../hooks/useFcmTokenSync";
 import AsyncStorage from "@react-native-async-storage/async-storage"; // For clearing local storage
 
 const { width } = Dimensions.get("window");
@@ -111,6 +112,9 @@ function Profile({ navigation }) {
         style: "destructive",
         onPress: async () => {
           try {
+            // 0. Stop push notifications for this account on this device
+            await unregisterFcmToken(dispatch);
+
             // 1. Clear Local Storage
             await AsyncStorage.clear();
 
