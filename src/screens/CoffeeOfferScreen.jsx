@@ -401,6 +401,7 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LinearGradient from 'react-native-linear-gradient';
+import { getCouponImageSource } from '../utils/couponImage';
 
 const { width, height } = Dimensions.get('window');
 
@@ -489,7 +490,7 @@ const CoffeeOfferScreen = () => {
           {/* Coupon Artwork */}
           <View style={styles.couponArtworkCard}>
             <Image
-              source={{ uri: coupon.imageUrl }}
+              source={getCouponImageSource(coupon)}
               style={styles.couponArtworkImage}
               resizeMode="cover"
             />

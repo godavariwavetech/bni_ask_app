@@ -339,6 +339,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchCategoriesWithVendors, fetchUserProfile } from "../redux/reducers/auth";
 import CategorySkeleton from '../components/CategorySkeleton';
 import BniLogo from './BniAsk/components/BniLogo';
+import { DEFAULT_COUPON_IMAGE } from '../utils/couponImage';
 const MyCoupons = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -369,7 +370,7 @@ const MyCoupons = () => {
       }
     >
       <Image
-        source={{ uri: item.logo }}
+        source={item.logo ? { uri: item.logo } : require("../assets/profile1.png")}
         style={styles.cardImage}
         resizeMode="cover"
         defaultSource={require("../assets/profile1.png")}
@@ -395,7 +396,7 @@ const MyCoupons = () => {
 >
   <View style={styles.bannerContainer}>
     <Image
-      source={{ uri: category.categoryImage }}
+      source={category.categoryImage ? { uri: category.categoryImage } : DEFAULT_COUPON_IMAGE}
       style={styles.categoryBanner}
       resizeMode="cover"
     />

@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import { listVendorCoupons, deleteVendorCoupon } from '../../redux/reducers/auth';
+import { getVendorCouponImageSource } from '../../utils/couponImage';
 
 const COLORS = {
   primary: '#C92038', // BNI Red
@@ -26,7 +27,6 @@ const COLORS = {
   successBg: '#00B341',
 };
 
-const DEFAULT_IMAGE = require('../../assets/homebanner.png'); // used when a coupon has no image
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
@@ -69,7 +69,7 @@ const BniMyCouponsScreen = ({ navigation }) => {
     <View style={styles.couponCard}>
       {/* Left Image */}
       <Image
-        source={item.imageUrl || item.image ? { uri: item.imageUrl || item.image } : DEFAULT_IMAGE}
+        source={getVendorCouponImageSource(item)}
         style={styles.couponImage}
       />
 

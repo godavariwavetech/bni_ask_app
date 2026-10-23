@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';
+import { getVendorCouponImageSource } from '../../utils/couponImage';
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
@@ -44,11 +45,7 @@ const BniCouponDetailScreen = ({ navigation, route }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 
       <ImageBackground
-        source={
-          coupon.imageUrl || coupon.image
-            ? { uri: coupon.imageUrl || coupon.image }
-            : require('../../assets/homebanner.png')
-        }
+        source={getVendorCouponImageSource(coupon)}
         style={[styles.banner, { paddingTop: insets.top + 16 }]}
         imageStyle={styles.bannerImage}
       >

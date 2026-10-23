@@ -75,6 +75,7 @@ bniCitiesLoading: false,
 bniCitiesError: null,
 bniCityAdding: false,
 selectedCity: null,       // ← { id, name } chosen at registration / switched from Home
+loginCityId: null,        // ← cityId returned by user login (the account's own city)
 
 bniStates: [],
 bniStatesLoading: false,
@@ -813,6 +814,7 @@ const AuthSlice = createSlice({
       state.totalPoints = 0;
       // Next login picks the city up again from the user's profile (cityId saved at registration)
       state.selectedCity = null;
+      state.loginCityId = null;
     },
     setSelectedCity: (state, action) => {
       state.selectedCity = action.payload
@@ -918,6 +920,19 @@ const AuthSlice = createSlice({
         // Save login data
         state.userId = action.payload?.user_id ?? null;
         state.token = action.payload?.token ?? state.token;
+
+        // City saved on the account → Home loads coupons for it straight away
+        // (name is filled in from bni/cities on Home if the login response doesn't carry it)
+        const loginUser = action.payload?.user || action.payload?.data || {};
+        const loginCityId =
+          action.payload?.cityId ?? action.payload?.city_id ?? loginUser.cityId ?? loginUser.city_id;
+        if (loginCityId !== undefined && loginCityId !== null && loginCityId !== '') {
+          state.loginCityId = Number(loginCityId);
+          state.selectedCity = {
+            id: Number(loginCityId),
+            name: action.payload?.cityName ?? action.payload?.city ?? loginUser.cityName ?? loginUser.city ?? null,
+          };
+        }
 
         // Reset flow flags after successful login
         state.isNewUser = false;

@@ -27,5 +27,7 @@ export const endpoints = {
   // FCM device tokens: POST user/:userId/device-token, vendor/:vendorId/device-token
   DEVICE_TOKEN: "device-token",
   REMOVE_DEVICE_TOKEN: "device-token/remove",
+  // Force update: GET app/version?platform=android|ios&version=x.y.z (public, no auth)
+  APP_VERSION: "app/version",
 
 };

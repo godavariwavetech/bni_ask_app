@@ -449,9 +449,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Feather from 'react-native-vector-icons/Feather';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { COLORS, FONTS } from './theme';
-import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories } from '../../redux/reducers/auth';
+import { fetchVendorProfile, updateVendorProfile, logout, fetchBniCategories, fetchBniCities } from '../../redux/reducers/auth';
 import { unregisterFcmToken } from '../../hooks/useFcmTokenSync';
 import VendorTermsModal from './components/VendorTermsModal';
+import LocationSelect from './components/LocationSelect';
 
 const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
 const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
@@ -467,9 +468,15 @@ const MENU_ITEMS = [
 const BniProfileScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
-  const { vendorId, vendorProfile, loading, bniCategories, bniCategoriesLoading } = useSelector(
-    (state) => state.Auth
-  );
+  const {
+    vendorId,
+    vendorProfile,
+    loading,
+    bniCategories,
+    bniCategoriesLoading,
+    bniCities = [],
+    bniCitiesLoading,
+  } = useSelector((state) => state.Auth);
 
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -477,6 +484,7 @@ const BniProfileScreen = ({ navigation }) => {
   const [address, setAddress] = useState('');
   const [category, setCategory] = useState(null);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [city, setCity] = useState(null); // { id, name } from bni/cities
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
@@ -535,6 +543,9 @@ const BniProfileScreen = ({ navigation }) => {
       if (bniCategories.length === 0) {
         dispatch(fetchBniCategories());
       }
+      if (bniCities.length === 0) {
+        dispatch(fetchBniCities());
+      }
     }, [dispatch, vendorId])
   );
 
@@ -564,6 +575,12 @@ const BniProfileScreen = ({ navigation }) => {
     }
   }, [vendorProfile, bniCategories]);
 
+  useEffect(() => {
+    if (vendorProfile && bniCities.length > 0) {
+      setCity(bniCities.find((c) => String(c.id) === String(vendorProfile.cityId)) || null);
+    }
+  }, [vendorProfile, bniCities]);
+
   const handleSave = () => {
     if (!vendorId) return;
 
@@ -572,6 +589,7 @@ const BniProfileScreen = ({ navigation }) => {
       email: email.trim().toLowerCase(),
       address: address.trim(),
       categoryId: getCategoryId(category),
+      ...(city ? { cityId: city.id } : {}),
     };
 
     // Only send images the vendor actually changed
@@ -759,6 +777,15 @@ const BniProfileScreen = ({ navigation }) => {
                 </View>
               )}
             </View>
+
+            <LocationSelect
+              label="City"
+              placeholder="Select City"
+              items={bniCities}
+              value={city}
+              loading={bniCitiesLoading}
+              onSelect={setCity}
+            />
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Shop Image</Text>

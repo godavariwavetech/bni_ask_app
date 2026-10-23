@@ -674,6 +674,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchVendorCoupons } from '../redux/reducers/auth';
+import { getCouponImageSource } from '../utils/couponImage';
 
 // Shimmer Imports
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -734,7 +735,7 @@ const CouponsListScreen = () => {
           disabled={isUsed}
         >
           <Image
-            source={{ uri: item.imageUrl }}
+            source={getCouponImageSource(item)}
             style={[
               styles.couponImage,
               isUsed && styles.usedCouponImage,

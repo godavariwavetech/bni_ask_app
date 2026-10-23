@@ -1333,11 +1333,11 @@ const BniConnectionsScreen = ({ navigation }) => {
           ) : showAddForm ? (
             <KeyboardAvoidingView
               style={{ flex: 1 }}
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-              keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             >
             <ScrollView
               style={styles.formContainer}
+              contentContainerStyle={{ paddingBottom: 140 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
@@ -1383,18 +1383,24 @@ const BniConnectionsScreen = ({ navigation }) => {
                 </TouchableOpacity>
                 {showCategoryDropdown && (
                   <View style={styles.dropdownMenu}>
-                    {bniCategories.map((c) => (
-                      <TouchableOpacity
-                        key={getCategoryId(c)}
-                        style={styles.dropdownItem}
-                        onPress={() => {
-                          setCategory(c);
-                          setShowCategoryDropdown(false);
-                        }}
-                      >
-                        <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
-                      </TouchableOpacity>
-                    ))}
+                    <ScrollView
+                      style={styles.dropdownListScroll}
+                      nestedScrollEnabled
+                      keyboardShouldPersistTaps="handled"
+                    >
+                      {bniCategories.map((c) => (
+                        <TouchableOpacity
+                          key={getCategoryId(c)}
+                          style={styles.dropdownItem}
+                          onPress={() => {
+                            setCategory(c);
+                            setShowCategoryDropdown(false);
+                          }}
+                        >
+                          <Text style={styles.dropdownItemText}>{getCategoryName(c)}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
                   </View>
                 )}
               </View>
@@ -1451,18 +1457,24 @@ const BniConnectionsScreen = ({ navigation }) => {
                     </TouchableOpacity>
                     {showIndustryDropdown && (
                       <View style={styles.dropdownMenu}>
-                        {bniIndustries.map((i) => (
-                          <TouchableOpacity
-                            key={getIndustryId(i)}
-                            style={styles.dropdownItem}
-                            onPress={() => {
-                              setIndustry(i);
-                              setShowIndustryDropdown(false);
-                            }}
-                          >
-                            <Text style={styles.dropdownItemText}>{getIndustryName(i)}</Text>
-                          </TouchableOpacity>
-                        ))}
+                        <ScrollView
+                          style={styles.dropdownListScroll}
+                          nestedScrollEnabled
+                          keyboardShouldPersistTaps="handled"
+                        >
+                          {bniIndustries.map((i) => (
+                            <TouchableOpacity
+                              key={getIndustryId(i)}
+                              style={styles.dropdownItem}
+                              onPress={() => {
+                                setIndustry(i);
+                                setShowIndustryDropdown(false);
+                              }}
+                            >
+                              <Text style={styles.dropdownItemText}>{getIndustryName(i)}</Text>
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
                         <TouchableOpacity
                           style={[styles.dropdownItem, { borderBottomWidth: 0 }]}
                           onPress={() => {
@@ -1891,6 +1903,9 @@ const styles = StyleSheet.create({
   },
   dropdownScroll: {
     maxHeight: 138,
+  },
+  dropdownListScroll: {
+    maxHeight: 170,
   },
   dropdownItem: {
     paddingVertical: 12,
