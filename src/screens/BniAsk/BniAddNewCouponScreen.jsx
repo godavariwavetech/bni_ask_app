@@ -22,18 +22,13 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import Feather from 'react-native-vector-icons/Feather';
 import { COLORS, FONTS } from './theme';
 import { createVendorCoupon, updateVendorCoupon, fetchBniCategories } from '../../redux/reducers/auth';
+import { THEME_IMAGES } from '../../utils/couponImage';
 
 const getCategoryId = (cat) => cat?.id ?? cat?.categoryId ?? cat?._id;
 const getCategoryName = (cat) => cat?.name ?? cat?.categoryName ?? cat?.title ?? '';
 const COUPON_TYPES = [
   { key: 'upload', label: 'Upload Image' },
   { key: 'theme', label: 'Select Theme' },
-];
-const THEME_IMAGES = [
-  { id: 1, source: require('../../assets/coupon_themes/theme1.jpeg') },
-  { id: 2, source: require('../../assets/coupon_themes/theme2.jpeg') },
-  { id: 3, source: require('../../assets/coupon_themes/theme3.jpeg') },
-  { id: 4, source: require('../../assets/coupon_themes/theme4.jpeg') },
 ];
 const DISCOUNT_TYPES = [
   { key: 'percentage', label: 'Percentage Off' },

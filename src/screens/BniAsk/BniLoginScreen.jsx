@@ -65,7 +65,7 @@
 //       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
 //       <KeyboardAvoidingView
 //         style={styles.flex}
-//         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+//         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 //         keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
 //       >
 //         <ScrollView
@@ -256,7 +256,7 @@ const BniLoginScreen = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
       >
         <ScrollView

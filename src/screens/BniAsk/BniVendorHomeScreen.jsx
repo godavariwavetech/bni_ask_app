@@ -17,6 +17,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import { fetchVendorDashboard, listVendorCoupons } from '../../redux/reducers/auth';
+import useFcmTokenSync from '../../hooks/useFcmTokenSync';
+import { getVendorCouponImageSource } from '../../utils/couponImage';
 
 const COLORS = {
   primary: '#C92038', // BNI Red
@@ -36,8 +38,6 @@ const FONTS = {
   bold: 'System',
 };
 
-const DEFAULT_COUPON_IMAGE = require('../../assets/homebanner.png'); // used when a coupon has no image
-
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
   const date = new Date(dateStr);
@@ -55,6 +55,9 @@ const BniVendorHomeScreen = ({ navigation }) => {
     vendorCouponsList,
     vendorCouponsListLoading,
   } = useSelector((state) => state.Auth);
+
+  // Send the FCM token to the backend every time vendor Home is opened
+  useFcmTokenSync('vendor', vendorId);
 
   useFocusEffect(
     useCallback(() => {
@@ -162,11 +165,7 @@ const BniVendorHomeScreen = ({ navigation }) => {
               return (
                 <View key={couponId} style={styles.couponCard}>
                   <Image
-                    source={
-                      coupon.imageUrl || coupon.image
-                        ? { uri: coupon.imageUrl || coupon.image }
-                        : DEFAULT_COUPON_IMAGE
-                    }
+                    source={getVendorCouponImageSource(coupon)}
                     style={styles.couponImage}
                   />
 

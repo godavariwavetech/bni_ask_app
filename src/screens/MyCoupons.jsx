@@ -340,19 +340,21 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchCategoriesWithVendors, fetchUserProfile } from "../redux/reducers/auth";
 import CategorySkeleton from '../components/CategorySkeleton';
 import BniLogo from './BniAsk/components/BniLogo';
+import { DEFAULT_COUPON_IMAGE } from '../utils/couponImage';
 const MyCoupons = () => {
   const insets = useSafeAreaInsets();
   const topInset = useHeaderTopInset();
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
-  const { categories, categoriesLoading, categoriesError, profile, userId } = useSelector(
+  const { categories, categoriesLoading, categoriesError, profile, userId, selectedCity } = useSelector(
     (state) => state.Auth
   );
 
+  // Refetch when the user switches city (cityId is added inside the thunk)
   useEffect(() => {
     dispatch(fetchCategoriesWithVendors());
-  }, [dispatch]);
+  }, [dispatch, selectedCity?.id]);
 
   // Make sure the header avatar is available even if Home hasn't loaded the profile yet
   useEffect(() => {
@@ -370,7 +372,7 @@ const MyCoupons = () => {
       }
     >
       <Image
-        source={{ uri: item.logo }}
+        source={item.logo ? { uri: item.logo } : require("../assets/profile1.png")}
         style={styles.cardImage}
         resizeMode="cover"
         defaultSource={require("../assets/profile1.png")}
@@ -396,7 +398,7 @@ const MyCoupons = () => {
 >
   <View style={styles.bannerContainer}>
     <Image
-      source={{ uri: category.categoryImage }}
+      source={category.categoryImage ? { uri: category.categoryImage } : DEFAULT_COUPON_IMAGE}
       style={styles.categoryBanner}
       resizeMode="cover"
     />

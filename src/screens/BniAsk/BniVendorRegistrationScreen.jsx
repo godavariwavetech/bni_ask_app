@@ -29,6 +29,7 @@ import {
   fetchBniStates,
   fetchBniDistricts,
   fetchBniCities,
+  setSelectedCity as saveSelectedCity,
 } from '../../redux/reducers/auth';
 import LocationSelect from './components/LocationSelect';
 
@@ -63,6 +64,8 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     bniStatesLoading,
     bniDistricts,
     bniDistrictsLoading,
+    bniCities,
+    bniCitiesLoading,
   } = useSelector((state) => state.Auth);
 
   useEffect(() => {
@@ -74,6 +77,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
   // Selected location objects ({ id, name }) - shared by the user and vendor forms
   const [selectedState, setSelectedState] = useState(null);
   const [selectedDistrict, setSelectedDistrict] = useState(null);
+  const [selectedCity, setSelectedCity] = useState(null);
 
   // Districts depend on the selected state
   useEffect(() => {
@@ -193,6 +197,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     if (!dateOfBirth) newErrors.dateOfBirth = 'Select date of birth';
     if (!customerAddress.trim()) newErrors.customerAddress = 'Address is required';
     if (!selectedDistrict) newErrors.district = 'District is required';
+    if (!selectedCity) newErrors.city = 'City is required';
     if (!pincode.match(/^\d{6}$/)) newErrors.pincode = 'Enter valid 6-digit pincode';
     if (!selectedState) newErrors.state = 'State is required';
 
@@ -216,8 +221,8 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
       gender,
       dob: formatDOB(dateOfBirth),
       address: customerAddress.trim(),
-      city: '',
-      cityId: '',
+      city: selectedCity?.name,
+      cityId: selectedCity?.id,
       district: selectedDistrict?.name,
       districtId: selectedDistrict?.id,
       pincode,
@@ -230,6 +235,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
 
     dispatch(registerUser(payload)).then((res) => {
       if (res.meta.requestStatus === 'fulfilled') {
+        dispatch(saveSelectedCity(selectedCity));
         setModalTitle('Success');
         setModalContent('User Registered Successfully!');
         setIsSuccess(true);
@@ -260,7 +266,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
     // Vendor location (state/district/city) disabled for now
     // if (!selectedState) return 'Please select a state';
     // if (!selectedDistrict) return 'Please select a district';
-    // if (!selectedCity) return 'Please select a city';
+    if (!selectedCity) return 'Please select a city';
     if (!agreedToTerms) return 'Please agree to the Terms and Conditions';
     return null;
   };
@@ -283,7 +289,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
       categoryId: getCategoryId(category),
       // stateId: selectedState?.id,
       // districtId: selectedDistrict?.id,
-      // cityId: selectedCity?.id,
+      cityId: selectedCity?.id,
       password,
       logo: logoBase64 || '',
       shopImage: shopImageBase64 || '',
@@ -292,6 +298,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
 
     dispatch(registerVendor(payload)).then((res) => {
       if (res.meta.requestStatus === 'fulfilled') {
+        dispatch(saveSelectedCity(selectedCity));
         setModalTitle('Success');
         setModalContent(res.payload?.message || 'Registration submitted for admin approval');
         setIsSuccess(true);
@@ -540,20 +547,18 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                 error={errors.district}
               />
 
-              {/* <LocationSelect
+              <LocationSelect
                 label="City"
                 placeholder="Select City"
                 items={bniCities}
                 value={selectedCity}
                 loading={bniCitiesLoading}
-                adding={bniCityAdding}
                 onSelect={(it) => {
                   setSelectedCity(it);
                   setErrors({ ...errors, city: null });
                 }}
-                onAddNew={(name) => addLocation(addBniCity(name))}
                 error={errors.city}
-              /> */}
+              />
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Pincode</Text>
@@ -734,6 +739,7 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                 disabled={!selectedState}
                 onSelect={setSelectedDistrict}
               />
+              */}
 
               <LocationSelect
                 label="City"
@@ -743,7 +749,6 @@ const BniVendorRegistrationScreen = ({ navigation, route }) => {
                 loading={bniCitiesLoading}
                 onSelect={setSelectedCity}
               />
-              */}
 
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Shop Image</Text>

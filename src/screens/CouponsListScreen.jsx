@@ -674,6 +674,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchVendorCoupons } from '../redux/reducers/auth';
+import { getCouponImageSource } from '../utils/couponImage';
 
 // Shimmer Imports
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -690,7 +691,7 @@ const CouponsListScreen = () => {
   const dispatch = useDispatch();
 
   const { vendorId } = route.params || {};
-  const { userId } = useSelector((state) => state.Auth);
+  const { userId, selectedCity } = useSelector((state) => state.Auth);
   const {
     vendorCoupons = [],
     vendorCouponsLoading = false,
@@ -702,7 +703,7 @@ const CouponsListScreen = () => {
     if (userId && vendorId) {
       dispatch(fetchVendorCoupons({ userId, vendorId }));
     }
-  }, [userId, vendorId, dispatch]);
+  }, [userId, vendorId, dispatch, selectedCity?.id]);
 
   const handleShowQR = (coupon) => {
     navigation.navigate('QRCodeScreen', { coupon });
@@ -734,7 +735,7 @@ const CouponsListScreen = () => {
           disabled={isUsed}
         >
           <Image
-            source={{ uri: item.imageUrl }}
+            source={getCouponImageSource(item)}
             style={[
               styles.couponImage,
               isUsed && styles.usedCouponImage,
