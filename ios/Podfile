@@ -49,6 +49,10 @@ target 'city_coupons' do
     )
     # Fix for fmt consteval error (Xcode 26.4+): compile only the fmt pod as C++17
     installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+      end
+
       if target.name == 'fmt'
         target.build_configurations.each do |config|
           config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
